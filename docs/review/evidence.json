@@ -1,0 +1,23 @@
+{
+  "contract": "../../tasks/plan.md",
+  "targetViewports": ["320x568", "390x844", "568x320", "768x1024", "1440x900"],
+  "accessibility": {"status":"pass","evidence":"Selected axe A and AA rules reported zero violations in both modes in all three engines. Keyboard traversal and visible focus were also reviewed. Screen reader hardware testing is outside this check."},
+  "responsive": {"status":"pass","evidence":"Checked both editions at phone, landscape, tablet and desktop sizes. The touch test checks scroll width after changing mode, including 320px."},
+  "contentStates": {
+    "loading": {"status":"pass","evidence":"Delayed the portrait module, switched editions while loading and returned to a functioning Remix control. Case text is static."},
+    "empty": {"status":"not-applicable","reason":"A fixed set of stories ships inside the document. There are no filters, searches or remote feeds to return empty results."},
+    "error": {"status":"pass","evidence":"Missing route returned the branded 404 in local Wrangler, with a working home link."},
+    "partial": {"status":"pass","evidence":"Disclosures and contact worked with scripting disabled. Unavailable canvas and missing images retained the mode and contact controls."},
+    "success": {"status":"pass","evidence":"Three conditions produced the ready state. Removing one approval immediately restored the hold."},
+    "permission": {"status":"pass","evidence":"Simulated denied localStorage. Both mode controls continued to work in memory."}
+  },
+  "renderedEvidence": [
+    {"viewport":"320x568","artifact":"screens/Enhanced-320.png","observation":"Compact portrait leaves room for both main links and the remix control."},
+    {"viewport":"390x844","artifact":"screens/Enhanced-390.png","observation":"The name fits on a single line, with clear breathing room around the role and controls."},
+    {"viewport":"568x320","artifact":"screens/Lo-Fi-568.png","observation":"Landscape pairs the text portrait with name, role and contact path."},
+    {"viewport":"768x1024","artifact":"screens/Lo-Fi-768.png","observation":"The text portrait and first story fit without colliding with the controls."},
+    {"viewport":"1440x900","artifact":"screens/Enhanced-1440.png","observation":"Two-line name balances the cap portrait. Detail in the raster is concentrated away from the copy."},
+    {"viewport":"1280x800","artifact":"screens/payment.png","observation":"Two lit paths converge while the missing funds path and status show the hold."},
+    {"viewport":"390x844","artifact":"screens/rates.png","observation":"The handover diagram retains both source names and a readable status."}
+  ]
+}

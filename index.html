@@ -1,25 +1,163 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-mode="enhanced">
   <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/terminal-icon.svg" />
-    <link rel="preload" href="/fonts/MonaspaceNeon-Regular.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/MonaspaceArgon-Regular.woff2" as="font" type="font/woff2" crossorigin />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Dmytro Koval — Senior Backend Engineer with 15+ years of experience in Java, Kotlin, and distributed systems." />
-    <meta name="theme-color" content="#0D0208" />
-    <title>Dmytro Koval - Experienced Backend Engineer</title>
-    <script>
-      (function() {
-        var t = localStorage.getItem('dkoder-theme');
-        if (t && ['green','amber','tokyo-night','one-dark-pro'].includes(t)) {
-          document.documentElement.setAttribute('data-theme', t);
-        }
-      })();
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Dmytro Koval — Senior Backend Engineer</title>
+    <meta name="description" content="I build backend systems that move money. Explore my work on treasury payments at ARQ, foreign exchange at UBS, and distributed systems since 2007.">
+    <meta name="theme-color" content="#060a09">
+    <link rel="canonical" href="https://dkoderinc.com/">
+    <link rel="icon" href="/dk.svg" type="image/svg+xml">
+    <meta property="og:url" content="https://dkoderinc.com/">
+    <meta property="og:type" content="profile">
+    <meta property="og:title" content="Dmytro Koval — Senior Backend Engineer">
+    <meta property="og:description" content="I build systems that move money. Treasury payments, foreign exchange and distributed systems.">
+    <meta property="og:image" content="https://dkoderinc.com/images/share.jpg">
+    <meta property="og:image:alt" content="Dmytro Koval in a baseball cap, rendered in mint green code.">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Dmytro Koval",
+        "alternateName": "dkoderinc",
+        "jobTitle": "Senior Backend Engineer",
+        "url": "https://dkoderinc.com/",
+        "image": "https://dkoderinc.com/images/dmytro.webp",
+        "sameAs": ["https://github.com/dkoval", "https://linkedin.com/in/dmytrokoval", "https://twitter.com/dkovalbuzz"],
+        "worksFor": {"@type": "Organization", "name": "ARQ"},
+        "knowsAbout": ["Treasury payments", "Foreign exchange", "Java", "Kotlin", "Distributed systems"]
+      }
     </script>
+    <script>
+      try {
+        if (localStorage.getItem('dkoder-mode') === 'lofi') document.documentElement.dataset.mode = 'lofi'
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="/src/index.css">
+    <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <a class="skip" href="#home">Skip to content</a>
+    <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+      <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18M4 13l8 8 8-8"/></symbol>
+      <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-8q1-1 3-1h3m-3-3 3 3-3 3"/></symbol>
+      <symbol id="github" viewBox="0 0 24 24">
+        <path d="M9 21.5v-2.8c-3.1.8-4-.7-4.4-1.6-.4-.8-.9-1.1-1.4-1.3M15 21.5v-3.3c0-1-.3-1.8-.9-2.2 3.4-.4 6.2-1.6 6.2-6 0-1.3-.5-2.6-1.4-3.5.3-1 .3-2.1-.1-3.4-1.3-.2-2.6.4-4.1 1.4a15 15 0 0 0-5.4 0C7.8 3.5 6.5 2.9 5.2 3c-.4 1.3-.4 2.4-.1 3.4A5 5 0 0 0 3.7 10c0 4.4 2.8 5.6 6.2 6-.6.4-.9 1.2-.9 2.2v1"/>
+      </symbol>
+      <symbol id="linkedin" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7.5 10.5v6.8m0-10v.2M11.5 17.3v-6.8m0 3a3 3 0 0 1 6 0v3.8"/></symbol>
+      <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+    </svg>
+    <header>
+      <div class="bar">
+        <a class="brand" href="#home" aria-label="dkoderinc home">
+          <img src="/dk.svg" width="43" height="27" alt=""><span>dkoderinc</span>
+        </a>
+        <div class="controls js">
+          <button id="sound" aria-label="Sound off" aria-pressed="false" title="Sound">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg>
+            <span>Off</span>
+          </button>
+          <div class="modes" role="group" aria-label="Experience">
+            <button type="button" data-choice="enhanced" aria-pressed="true">Enhanced</button>
+            <button type="button" data-choice="lofi" aria-pressed="false">Lo-Fi</button>
+          </div>
+          <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg>
+          </button>
+        </div>
+        <nav id="primary" aria-label="Primary">
+          <a href="#home" aria-current="location">Home</a>
+          <a href="#work">Work</a>
+          <a href="#journey">Journey</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section id="home" tabindex="-1">
+        <div class="hero">
+          <div class="intro">
+            <div class="manhead" aria-hidden="true"><span>DMYTRO(1)</span> User Commands <span>DMYTRO(1)</span></div>
+            <div class="role eyebrow">
+              <svg viewBox="0 0 26 18" aria-hidden="true"><path d="m2 2 7 7-7 7m11 0h11"/></svg>
+              Senior Backend Engineer
+            </div>
+            <h1>Dmytro <span>Koval</span></h1>
+            <p>I build systems that move money. <br>Today, that’s payments and foreign exchange at <a href="#arq">ARQ</a>.</p>
+            <div class="actions">
+              <a class="primary" href="#work">Explore work <svg aria-hidden="true"><use href="#down"/></svg></a>
+              <a href="#contact">Get in touch <svg aria-hidden="true"><use href="#out"/></svg></a>
+            </div>
+          </div>
+          <pre class="ascii" aria-hidden="true">                               ...     :
+                        .=**+===+++**=//..
+                      /x=/::....::::/=*%+/..
+                    :*+/::.....::::::::/+x+/::
+                   :+=:::......::::::::::=*=/:..
+                  .++:::::::///======/::.:/=:.  .
+                  :=/::/+*=/::://=*#%*=/::/=/.  .
+                  ==/+*/.           .:*+/.://.
+                 .///++: .  .:///:.    .==//=:.
+                :=*+=%%=::.. ./+=:  ...:+//==:.
+                .=#x*@@#*+////+x*=::/==*@%+*+/..
+                 :*#@@@@@@#%%#@@@@#%%#@@@%*%*/.
+                 .:x#@@@@%*xxx%@@@%x@@@@@#%x/.. :
+                .   /%#%*+*%x*++x%#x+#@@@@*:. . .
+                    .x#x%###@#%%##%+*###=:.     .
+                .   :xx+*x#@%+=*#@@####*..
+                   .+##+//+x##%@@#x*%*:.
+              :::/+%###%+/:::::/===*x:  .:
+            .:+**=:+%###x**+///=*%@@*:.:   ...
+        :=**%x=::...+%##xxxxx**%#@@#+/=+=::::..
+     :=++//://::...../x#%xxx%xxx##@##=::=+*%%x=/.
+   ./=/:://////:........+#%%%%+*x####%:.::::/=*%x=:..
+   .....:.///:/:..:.:.....:+%##%#@###@=....::://=*x+/:.
+      .....////:::.:::..:.....:/+xxx+:......::///:/==/:..
+      .. . :/:.:/:.....................:.....::/:.::./:.
+         .  :: ::......:... .....:...:.:.......:.  . .:..
+         .   ..::  ... :..   ....:./....... ..     .. .
+             .         .     .. ...:. ..  .  .     .
+             .               .. ....   .           .</pre>
+          <div class="portrait" role="img" aria-label="Dmytro wearing a baseball cap, drawn in green code">
+            <div class="print"></div>
+            <canvas id="render" hidden></canvas>
+            <canvas id="rain" aria-hidden="true"></canvas>
+          </div>
+          <div class="hero-base">
+            <div class="social">
+              <a href="https://github.com/dkoval"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+              <a href="https://linkedin.com/in/dmytrokoval"><svg aria-hidden="true"><use href="#linkedin"/></svg>LinkedIn</a>
+              <a href="mailto:dkoderinc@gmail.com"><svg aria-hidden="true"><use href="#mail"/></svg>Email</a>
+            </div>
+            <div class="remix js" hidden>
+              <button aria-label="Remix portrait" title="Remix portrait">
+                <svg aria-hidden="true"><use href="#shuffle"/></svg> Remix portrait
+              </button>
+              <span class="render-name" aria-live="polite">Matrix</span>
+              <span class="ticks" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- story -->
+      <section id="contact" class="chapter contact">
+        <div class="chapter-title">
+          <span class="eyebrow">04 / Contact</span>
+          <h2>Get in touch</h2>
+        </div>
+        <div class="links">
+          <a href="mailto:dkoderinc@gmail.com">dkoderinc@gmail.com <svg aria-hidden="true"><use href="#out"/></svg></a>
+          <a href="https://github.com/dkoval">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+          <a href="https://linkedin.com/in/dmytrokoval">LinkedIn <svg aria-hidden="true"><use href="#out"/></svg></a>
+          <a href="https://twitter.com/dkovalbuzz">Twitter / X <svg aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+      </section>
+    </main>
+    <footer><span>© Dmytro Koval</span><a href="#home">Back to top <svg aria-hidden="true"><use href="#down"/></svg></a></footer>
   </body>
 </html>

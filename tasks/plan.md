@@ -1,0 +1,43 @@
+# dkoderinc.com / 2027
+
+Local branch design/2027. Base 745fbb6 on main. No pushes, production, DNS changes, purchases or remote writes. Keep CV documents outside this repository.
+
+- [x] Inventory, audit, privacy and competing directions. See decisions below.
+- [x] Contract, story, responsive and QA plan.
+- [x] Replace terminal shell. Build both modes, art, interaction and sound.
+- [x] Three-engine testing, visual and independent reviews, performance, accessibility and fixes.
+- [x] Working local preview, Cloudflare packaging and maintenance notes.
+
+## Decisions and evidence · 2026-12-29
+
+The live page and source at 745fbb6 have one root URL, a cap portrait, command suggestions, man-page humor, short sounds, Matrix rain and four useful public contact links. The slow boot and an invented shell put discovery ahead of the person. The CV and publication-ready achievements support specific work on how to wait, switch sources, and stop stale price streams. Keep contact details from the public site only. No raw CV, private appendix, location, availability, or tracking.
+
+| Direction | Reward | Cost | Decision |
+| --- | --- | --- | --- |
+| River of rates | A navigable topographic stream mapped to the career | Abstract on first contact, implies access to live data, competes with reading | Reject |
+| DMYTRO(1) | Dense, keyboard-friendly manual with real links and disclosures | Weak visual introduction alone | Give it a complete Lo-Fi edition |
+| Self-portrait in code | A recognizable human emerges from the phosphor glyphs of the old site. Change how the same data renders and explore when payments move | Needs art direction and a cheap fallback | Enhanced. Static portrait first, local rendering on demand |
+
+[Felix Rieseberg](https://felixrieseberg.com/) pairs tactile media with software nostalgia and immediate alternate paths. Keep the specificity, skip physical devices and intro time. [Mechanical Watch](https://ciechanow.ski/mechanical-watch/) lets readers manipulate the actual idea. Use a small payment example. [The Deep Sea](https://neal.fun/deep-sea/) makes the scroll axis meaningful. Use real years, short summaries and native disclosure. [Figma's 2026 survey](https://www.figma.com/resource-library/web-design-trends/) and [Webflow](https://webflow.com/blog/web-design-trends) inform experiments with tactile texture and responsive type. Treat 2027 as a design brief, not a forecast.
+
+## Contract
+
+Visitors evaluating Dmytro see his name, role, field, work and contact paths immediately. Readers can expand each case and career entry or deep-link to it. Native scroll, links and disclosure always work. Mode switching keeps the reading position and open state. Enhanced on first visit. Lo-Fi avoids any large images or font downloads. Sound silent until explicitly enabled. No continuous decorative render loop. No dynamic content source, empty list, login or account states. The text is present while loading. Missing script, canvas, image, audio, storage or reduced motion must not prevent reading. Persistent preferences where possible.
+
+Target 320x568, 390x844, 768x1024 and 1440x900 plus landscape. Keyboard, touch, pointer, readable at zoom, visible focus, automated contrast and accessibility checks plus visual review. Test Chromium, Firefox, WebKit and throttled Chromium. Cold first-view transfer caps 200 KiB mobile Enhanced, 370 KiB desktop Enhanced, 45 KiB Lo-Fi. Target LCP <=2.5s, CLS <=0.10, INP <=200ms at field p75. Lab evidence is a proxy only.
+
+## Team and tools
+
+Lead owns art, build, interaction, sound and integration. Editorial agent owns verified story fragment. QA agent owns cross-browser suite and lab probe. Independent critic reviews the actual render. Local tool inventory included Git, Node 24, npm, Vite, WebP tools, Rex, Chromium/Playwright, Chrome DevTools, IDE, GitHub, Context7, web research, imagegen, Sound, and ECC, Superpowers, Ponytail and Cloudflare skills. No ultracode control exposed. No additional hosted services needed.
+
+- [ECC](https://ecc.tools/) offers agent skills, research, planning, review and orchestration. Use its local design and browser checks, the built-in agent team and a tracked plan. No GitHub app install.
+- [e2e](https://e2e.com/) supports deterministic and optional model-driven tests, including Playwright on the web. Two visitor journeys run through the local web engine without a model. Direct [Playwright](https://playwright.dev/docs/test-snapshots) and axe give deterministic browser, screenshot and accessibility coverage here.
+- [lati.do](https://lati.do/) is a browser DAW with MIDI, samples, WAV export and an agent bridge. It would help with a scored piece. Short, responsive switch sounds need only [Web Audio](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices). Avoid music, loops and a remote service.
+- Keep Vite, TypeScript and the existing [Cloudflare static assets](https://developers.cloudflare.com/workers/static-assets/) deployment. One static document avoids hydration, SSR, API calls and content drift. Native document navigation preserves the existing URL.
+
+## Completion log
+
+- A failing mode test against the old production build established the baseline. Three further failures covered bookmarking, missing portrait actions and the payment example.
+- The implementation kept the static Worker path, replaced the React shell, preserved root navigation and added permanent fragment targets. See the [architecture decision](../docs/adr/0001-static-portfolio.md).
+- Review rounds covered the cap and type, layout shifts, anchored navigation, delayed optional code, contact access, disabled storage, Lo-Fi layout, portrait parity and payment diagrams. See the [final validation evidence](../docs/review/README.md).
+- Vite preview verified at http://127.0.0.1:4173/ in the dedicated Rex session named dkoderinc 2027 preview. Rebuild with npm run build after changes. No remote publication. The remaining production decision belongs to Dmytro.

@@ -1,0 +1,174 @@
+<section id="work" class="chapter">
+  <div class="chapter-title">
+    <span class="eyebrow">01 / Work</span>
+    <h2>Selected work</h2>
+  </div>
+  <div class="records">
+    <details id="payments" open>
+      <summary>
+        <span class="meta">ARQ · 2025</span>
+        <span class="record-name">One payment API, 18 providers</span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>What happens when two people approve a payment but the money hasn’t arrived yet? I built a balance check that holds the payment until the funds are there.</p>
+        <p>I designed and built ARQ’s treasury payment service around a single API. It handles payouts through 18 banks, exchanges and custodians. I wrote the first version of 11 integrations. My teammates built the other seven.</p>
+        <fieldset class="example js">
+          <legend>Try the balance check</legend>
+          <p>In this example, the destination and amount have already passed their checks. Change the order of the remaining steps.</p>
+          <div class="conditions">
+            <label><input type="checkbox"> First approval</label>
+            <label><input type="checkbox"> Second approval</label>
+            <label><input type="checkbox"> Funds received</label>
+          </div>
+          <svg class="gate" role="img" aria-label="Three conditions control payout" viewBox="0 0 600 60" preserveAspectRatio="none">
+            <path d="M100 1v6c0 26 200 7 200 40"/>
+            <path d="M300 1v46"/>
+            <path d="M500 1v6c0 26-200 7-200 40"/>
+            <path d="M300 47v12"/>
+          </svg>
+          <output aria-live="polite">0/2 approvals</output>
+        </fieldset>
+      </div>
+    </details>
+    <details id="rates">
+      <summary>
+        <span class="meta">ARQ · 2026</span>
+        <span class="record-name">Switching rate feeds without a restart</span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>ARQ’s retail and business products needed a common source of exchange rates. How could I check the new service against live prices before anyone had to rely on it?</p>
+        <p>I ran it alongside the old system and compared their output while the old one still served customers. At a time I’d set in advance, pricing switched to the new source. Both products now read from the same service.</p>
+        <fieldset class="example feeds js">
+          <legend>Follow a price request</legend>
+          <div class="switch">
+            <button aria-pressed="true">Before switch</button>
+            <button aria-pressed="false">After switch</button>
+          </div>
+          <div class="route" aria-hidden="true">
+            <span>Original</span><span>New</span>
+            <svg viewBox="0 0 300 80" preserveAspectRatio="none">
+              <path d="M0 20h70c65 0 70 20 130 20h100"/>
+              <path d="M0 60h70c65 0 70-20 130-20h100"/>
+            </svg>
+            <span>Pricing</span>
+          </div>
+          <output aria-live="polite">Original feed serves prices. The new feed runs in parallel for comparison.</output>
+        </fieldset>
+      </div>
+    </details>
+    <details id="streams">
+      <summary>
+        <span class="meta">Luxoft for UBS · 2011–2016</span>
+        <span class="record-name">Who turns off the price stream?</span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>A trading application can ask for a stream of prices and later ask it to stop. If the connection breaks, that second message never arrives. The pricing system can keep sending updates to nobody.</p>
+        <p>I built a leasing mechanism for UBS’s foreign exchange platform. It detected a lost connection and cancelled the subscription at the source.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="journey" class="chapter journey">
+  <div class="chapter-title">
+    <span class="eyebrow">02 / Journey</span>
+    <h2>Career journey</h2>
+  </div>
+  <div class="records">
+    <details id="arq">
+      <summary>
+        <span class="meta">2024–present</span>
+        <span class="record-name">ARQ <small>Senior Backend Engineer</small></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>I joined as the first engineer on the Finance team. Alongside treasury payments and exchange rates, I built the payment integration for USDs, ARQ’s stablecoin, and helped move all US dollar payouts to it.</p>
+        <p>I also wrote the first production version of the service that turns transactions into accounting events for the general ledger. I loaded the transaction history while new payments kept coming in.</p>
+      </div>
+    </details>
+    <details id="glia">
+      <summary>
+        <span class="meta">2023–2024</span>
+        <span class="record-name">Glia <small>Staff Data Engineer</small></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>I introduced Kafka Connect to bring events into the data warehouse and rewrote the SQL models behind reports to use those pipelines. I also gave teams a common way to fill gaps in historical data across services.</p>
+      </div>
+    </details>
+    <details id="ubs">
+      <summary>
+        <span class="meta">2018–2023</span>
+        <span class="record-name">UBS <small>Senior Software Engineer</small></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>I returned to the Neo FX trading platform, this time at the bank in Kraków. As technical lead for the HTML5 Blotter, I designed the backend and built the pipelines that streamed search results directly from the bank’s records.</p>
+      </div>
+    </details>
+    <details id="base-crm">
+      <summary>
+        <span class="meta">2016–2018</span>
+        <span class="record-name">Base CRM <small>Senior Software Engineer</small></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>I used Kafka and Flink to power real-time reports for one of Base’s largest customers. I also worked on capturing changes in the underlying databases.</p>
+      </div>
+    </details>
+    <details id="luxoft">
+      <summary>
+        <span class="meta">2011–2016</span>
+        <span class="record-name">Luxoft <small>Senior Software Engineer</small></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>First in Kyiv and then in Kraków, I worked on UBS FX Trader+ and its successor, Neo FX. One of the controls I built was a “panic button” that let traders update a whole range of orders across two order books at once.</p>
+      </div>
+    </details>
+    <details id="infopulse">
+      <summary>
+        <span class="meta">2008–2011</span>
+        <span class="record-name">Infopulse Ukraine <small>Senior Software Engineer</small></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>My work on payments goes back to Kyiv. At Infopulse I built web services for a mobile payment product from EDB Business Partner, a Nordic IT group.</p>
+      </div>
+    </details>
+    <details id="golden-telecom">
+      <summary>
+        <span class="meta">2007–2008</span>
+        <span class="record-name">Golden Telecom <small>Software Engineer</small></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>I started writing software professionally in Kyiv in 2007. My first job was building tools for the people who operated a fibre-to-the-building network.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="about" class="chapter about">
+  <div class="chapter-title">
+    <span class="eyebrow">03 / About</span>
+    <h2>About me</h2>
+  </div>
+  <div class="prose">
+    <p>I earned a master’s in applied mathematics at Kyiv Polytechnic Institute. My first enterprise Java project got me hooked on the JVM. I’ve since spent about a decade working on foreign exchange platforms for UBS, first through Luxoft and later at the bank.</p>
+    <p>These days I’m interested in how to check the work of coding agents. At ARQ I built the first version of a workflow for Claude Code. I review the plan before it writes code. For a bug fix, I like to take the fix out and watch the test fail.</p>
+    <dl class="stack">
+      <dt>Languages</dt>
+      <dd>Java, Kotlin</dd>
+      <dt>Backend</dt>
+      <dd>Spring Boot, jOOQ, Project Reactor</dd>
+      <dt>Data</dt>
+      <dd>PostgreSQL, Kafka, Elasticsearch</dd>
+      <dt>Infrastructure</dt>
+      <dd>AWS, Kubernetes, Docker</dd>
+    </dl>
+  </div>
+</section>

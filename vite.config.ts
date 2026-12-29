@@ -1,12 +1,16 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  test: {
-    globals: true,
-    environment: 'jsdom',
-    setupFiles: ['./src/test/setup.ts'],
-  },
+  plugins: [
+    {
+      name: 'include-story',
+      transformIndexHtml: {
+        order: 'pre',
+        handler(html) {
+          return html.replace('<!-- story -->', () => readFileSync('src/story.html', 'utf8'));
+        },
+      },
+    },
+  ],
 });

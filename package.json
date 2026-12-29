@@ -1,40 +1,31 @@
 {
-  "name": "vite-react-typescript-starter",
+  "name": "dkoderinc-website",
   "private": true,
-  "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest",
-    "test:ci": "vitest run"
-  },
-  "dependencies": {
-    "dompurify": "^3.4.17",
-    "lucide-react": "^0.577.0",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4"
+    "test": "playwright test",
+    "test:ci": "npm test",
+    "test:visual": "VISUAL=1 playwright test --project=chromium e2e/visual.spec.ts",
+    "profile": "node scripts/profile.mjs",
+    "test:e2e": "npm run build && e2e run"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@e2e-dev/web": "^0.17.2",
     "@eslint/js": "^9.22.0",
-    "@tailwindcss/vite": "^4.2.1",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.6.1",
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
-    "@vitejs/plugin-react": "^5.2.0",
+    "@fontsource-variable/geist": "^6.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "e2e": "^0.26.1",
     "eslint": "^9.22.0",
-    "eslint-plugin-react-hooks": "^7.0.1",
-    "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^16.0.0",
-    "jsdom": "^26.1.0",
-    "tailwindcss": "^4.2.1",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.29.0",
     "vite": "^7.0.0",
-    "vitest": "^4.1.0"
+    "wrangler": "^4.177.0"
   }
 }

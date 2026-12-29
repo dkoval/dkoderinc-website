@@ -1,0 +1,41 @@
+import { expect, test } from '@playwright/test';
+
+test.use({ reducedMotion: 'reduce', timezoneId: 'Europe/Warsaw' });
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [568, 320],
+  [768, 1024],
+  [1440, 900],
+]) {
+  test(`landing at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Remix portrait' })).toBeVisible();
+    for (const name of ['Enhanced', 'Lo-Fi'] as const) {
+      const control = page.getByRole('button', { name });
+      await control.click();
+      await expect(control).toHaveAttribute('aria-pressed', 'true');
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page).toHaveScreenshot(`${name}-${width}.png`, {
+        animations: 'disabled',
+        maxDiffPixelRatio: 0.001,
+      });
+    }
+  });
+}
+
+test('work diagrams', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/#work');
+  await page.getByLabel('First approval').check();
+  await page.getByLabel('Second approval').check();
+  await page.mouse.move(0, 0);
+  await expect(page).toHaveScreenshot('payment.png');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#rates');
+  await page.getByRole('button', { name: 'After switch' }).click();
+  await page.mouse.move(0, 0);
+  await expect(page).toHaveScreenshot('rates.png');
+});
