@@ -26,6 +26,42 @@ for (const [width, height] of [
   });
 }
 
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  test(`portrait remixes at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const remix = page.getByRole('button', { name: 'Remix portrait' });
+    await expect(remix).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    for (const [mode, selector, styles] of [
+      ['Enhanced', '.portrait', ['ASCII', 'Scanlines']],
+      ['Lo-Fi', '.ascii', ['Binary', 'Blocks']],
+    ] as const) {
+      await page.getByRole('button', { name: mode }).click();
+      await page.mouse.move(0, 0);
+      for (const name of styles) {
+        await remix.press('Enter');
+        await expect(page.locator('.render-name')).toHaveText(name);
+        await expect(page.locator(selector)).toHaveScreenshot(`${name}-${width}.png`);
+      }
+      await remix.press('Enter');
+    }
+  });
+}
+
+test('recruiter reading path', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#about');
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot('about.png');
+  await page.goto('/#skills');
+  await expect(page).toHaveScreenshot('skills.png');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#journey');
+  await page.locator('.all-roles').press('Enter');
+  await expect(page).toHaveScreenshot('roles.png');
+});
+
 test('work diagrams', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/#work');

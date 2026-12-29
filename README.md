@@ -1,6 +1,6 @@
 # dkoderinc.com
 
-Dmytro Koval’s site pairs an interactive code portrait with a compact UNIX manual. Both editions use one HTML document. Try the payment example at `/#payments`, the feed switchover at `/#rates` and the career timeline at `/#journey`.
+Dmytro Koval’s site pairs an interactive code portrait with a compact UNIX manual. Both editions use one HTML document. Try the payment example at `/#payments`, the feed switchover at `/#rates`, the career timeline at `/#journey` and the skills and collaboration examples at `/#skills`.
 
 [Design and engineering](docs/adr/0001-static-portfolio.md) · [Test report and screenshots](docs/review/README.md) · [Project plan](tasks/plan.md)
 
@@ -28,16 +28,16 @@ Open [the preview](http://127.0.0.1:4173/). Vite handles local page previews. Us
 | File | Ownership |
 | --- | --- |
 | `index.html` | Header, introduction, text portrait, profile links, contact information, canonical URL, social metadata and Person JSON-LD |
-| `src/story.html` | Three case studies, career entries, about and technical stack. Vite inserts it at the story comment |
+| `src/story.html` | About, three case studies, career entries, teamwork examples and technical skills. Vite inserts it at the story comment |
 | `src/index.css` | Design tokens, layout, motion, page sections, breakpoints and manual overrides |
 | `src/main.ts` | Native fragment navigation, controls, persistence, portrait modes and case interactions |
-| `src/portrait.ts` | Optional bitmap sampling, canvas glyphs and traces |
+| `src/portrait.ts` | Optional bitmap sampling, canvas glyphs and scanlines |
 | `src/sound.ts` | Procedural control sounds |
 | `public/` | Portrait artwork, share card, branding, licenses, metadata, fallback page and Cloudflare rules |
 
-For another position or case, duplicate one ordinary `details` element, give it a unique permanent ID and write a summary that makes sense collapsed. Preserve existing IDs because bookmarks point to them. Test the direct fragment and both layouts. Review the current employer, numbers, job title, JSON-LD and share card together on each content change. Attribute team results accurately. Keep private documents, personal contact data beyond the published channels, internal systems and unpublished statistics out of the repository.
+The navigation follows the document order. Keep the Experience link at `#journey` for existing bookmarks and the career entries inside `#roles` for the expand control. For another position or case, duplicate one ordinary `details` element, give it a unique permanent ID and write a summary that makes sense collapsed. Preserve existing IDs because bookmarks point to them. Test the direct fragment and both layouts. Review the current employer, numbers, job title, JSON-LD and share card together on each content change. Attribute team results accurately. Keep private documents, personal contact data beyond the published channels, internal systems and unpublished statistics out of the repository.
 
-Use the 1100px and 660px WebP portraits on black. The public cap photo supplied the reference for the generated interpretation. The small engraved portrait remains as the load-error fallback. The text drawing is a fixed-width, 64-column luminance sample. Preserve its spaces. If replacing it, keep the character scale in `renderPortrait` in sync. The 1200×630 share image is composed from the rendered name, role, logo and portrait. Both fonts ship with their licenses. Static assets under `public` are copied verbatim, so never put source documents in that folder.
+Use the 1100px and 660px WebP portraits on black. The public cap photo supplied the reference for the generated interpretation. The small engraved portrait remains as the load-error fallback. The Lo-Fi portrait in `index.html` is a 112-column, 60-line ASCII drawing. Preserve leading spaces and line breaks. Its face comes from the original profile, with edge lighting and shoulder detail from the new print. Hand-adjusted glyphs retain the highlights under the cap. Keep the 19-character scale and all three palettes in `src/main.ts` in sync. The CSS grid overlays nine shades of text. Verify every remix at both portrait sizes when editing it. The 1200×630 share image is composed from the rendered name, role, logo and portrait. Both fonts ship with their licenses. Static assets under `public` are copied verbatim, so never put source documents in that folder.
 
 ## Testing
 

@@ -35,36 +35,59 @@ export function mount(ready: (draw: (style: number) => void) => void) {
   source.src = getComputedStyle(print).backgroundImage.slice(5, -2);
 }
 
-// Downsample once. Per-cell brightness becomes either glyph density or trace amplitude.
-function makeRenderer(image: HTMLImageElement) {
+// Browser downscaling can alias the printed dots into stripes. Average
+// a 4×4 block per cell to keep the fine details around the eyes and smile.
+function samplePrint(image: HTMLImageElement) {
   const sample = document.createElement('canvas');
-  sample.width = sample.height = 180;
+  sample.width = sample.height = 720;
   const grid = sample.getContext('2d')!;
-  grid.drawImage(image, 0, 0, 180, 180);
-  const data = grid.getImageData(0, 0, 180, 180).data;
+  grid.drawImage(image, 0, 0, 720, 720);
+  const pixels = grid.getImageData(0, 0, 720, 720).data;
+  const tones = new Float32Array(180 * 180);
+  for (let y = 0; y < 720; y++) {
+    for (let x = 0; x < 720; x++) {
+      const green = pixels[4 * (y * 720 + x) + 1];
+      tones[(y >> 2) * 180 + (x >> 2)] += green / (16 * 255);
+    }
+  }
+  return tones;
+}
+
+function makeRenderer(image: HTMLImageElement) {
+  const tones = samplePrint(image);
   render.width = render.height = 1440;
   const ctx = render.getContext('2d')!;
-  ctx.fillStyle = ctx.strokeStyle = ink;
-  ctx.font = 'bold 14px monospace';
-  ctx.lineWidth = 2.2;
-  const chars = ' .:÷+=xkD#@';
+  ctx.font = 'bold 15px monospace';
+  const chars = '.:=+xok0%W#@';
   return (mode: number) => {
     ctx.clearRect(0, 0, 1440, 1440);
+    ctx.fillStyle = mode === 1 ? ink : '#abffda';
     for (let y = 0; y < 180; y += mode === 1 ? 2 : 1) {
-      ctx.beginPath();
       for (let x = 0; x < 180; x++) {
-        const value = data[4 * (y * 180 + x) + 1] / 255;
+        const value = tones[y * 180 + x];
         if (mode === 1) {
-          ctx.globalAlpha = Math.min(1, value * 2.4);
-          if (value > 0.035) ctx.fillText(chars[Math.ceil(value * 10)], x * 8, y * 8 + 14);
+          const light = (value + tones[(y + 1) * 180 + x]) / 2;
+          if (light < 0.018) continue;
+          // A dim cell behind the glyph preserves tone on small displays,
+          // even when a letter is just two physical pixels wide.
+          const tone = Math.min(1, light * 1.55);
+          ctx.globalAlpha = tone * 0.26;
+          ctx.fillRect(x * 8, y * 8, 8, 16);
+          ctx.globalAlpha = tone;
+          const glyph = chars[Math.round(Math.sqrt(tone) * (chars.length - 1))];
+          ctx.fillText(glyph, x * 8, y * 8 + 13, 8);
         } else {
-          if (value < 0.04) ctx.moveTo(x * 8, y * 8);
-          else ctx.lineTo(x * 8, y * 8 - value * 22);
+          if (value < 0.025) continue;
+          // Each scanline has its own eight-pixel band. Vary both the
+          // thickness and the light output without crossing the next line.
+          const tone = Math.min(1, Math.sqrt(value * 1.33));
+          const height = 1.4 + 5.4 * tone;
+          ctx.globalAlpha = tone;
+          ctx.fillRect(x * 8, y * 8 + 4 - height / 2, 8, height);
         }
       }
-      ctx.globalAlpha = 1;
-      if (mode === 2) ctx.stroke();
     }
+    ctx.globalAlpha = 1;
   };
 }
 

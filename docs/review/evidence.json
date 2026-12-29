@@ -15,8 +15,10 @@
     {"viewport":"320x568","artifact":"screens/Enhanced-320.png","observation":"Compact portrait leaves room for both main links and the remix control."},
     {"viewport":"390x844","artifact":"screens/Enhanced-390.png","observation":"The name fits on a single line, with clear breathing room around the role and controls."},
     {"viewport":"568x320","artifact":"screens/Lo-Fi-568.png","observation":"Landscape pairs the text portrait with name, role and contact path."},
-    {"viewport":"768x1024","artifact":"screens/Lo-Fi-768.png","observation":"The text portrait and first story fit without colliding with the controls."},
+    {"viewport":"768x1024","artifact":"screens/Lo-Fi-768.png","observation":"The text portrait and introduction fit without colliding with the controls."},
     {"viewport":"1440x900","artifact":"screens/Enhanced-1440.png","observation":"Two-line name balances the cap portrait. Detail in the raster is concentrated away from the copy."},
+    {"viewport":"1440x900","artifact":"screens/Scanlines-1440.png","observation":"Shading preserves the cap, nose and smile across horizontal lines."},
+    {"viewport":"1440x900","artifact":"screens/skills.png","observation":"The skills index separates collaboration examples from languages and tooling."},
     {"viewport":"1280x800","artifact":"screens/payment.png","observation":"Two lit paths converge while the missing funds path and status show the hold."},
     {"viewport":"390x844","artifact":"screens/rates.png","observation":"The handover diagram retains both source names and a readable status."}
   ]

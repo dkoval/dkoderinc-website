@@ -72,21 +72,38 @@ function openTarget() {
 window.addEventListener('hashchange', openTarget);
 
 const remix = document.querySelector<HTMLElement>('.remix')!;
-const ascii = document.querySelector('pre')!;
+const ascii = document.querySelector<HTMLElement>('.ascii')!;
 const original = ascii.textContent!;
+const tones = ' .:-=+tioxwk0Z8W%#@';
+const palettes = [tones, ' 100110100111010100', ' ░░░░▒▒▒▒▓▓▓▓▓█████'];
 let style = 0;
 let drawPortrait: ((style: number) => void) | undefined;
+
+// One text layer per pair of tones keeps the binary and block prints shaded
+// without adding thousands of elements. Spaces keep all nine layers in register.
+function typesetPortrait() {
+  ascii.dataset.style = String(style);
+  const layers = Array.from({ length: 9 }, (_, i) => {
+    const layer = document.createElement('span');
+    const tone = (i + 1) / 9;
+    layer.style.opacity = String(style === 0 ? tone ** 0.78 : tone);
+    layer.textContent = original.replace(/\S/g, (glyph) => {
+      const level = tones.indexOf(glyph);
+      return Math.ceil(level / 2) === i + 1 ? palettes[style][level] : ' ';
+    });
+    return layer;
+  });
+  ascii.replaceChildren(...layers);
+}
 
 function renderPortrait() {
   const manual = root.dataset.mode === 'lofi';
   remix.hidden = !manual && !drawPortrait;
   remix.dataset.style = String(style);
-  const names = manual ? ['Text', 'Binary', 'Blocks'] : ['Matrix', 'ASCII', 'Scanlines'];
+  const names = manual ? ['ASCII', 'Binary', 'Blocks'] : ['Matrix', 'ASCII', 'Scanlines'];
   remix.querySelector('.render-name')!.textContent = names[style];
-  if (manual) {
-    const palette = style === 1 ? ' 0000111111' : ' ░░▒▒▒▓▓███';
-    ascii.textContent = style ? original.replace(/\S/g, (c) => palette[' .:/=+*x%#@'.indexOf(c)]) : original;
-  } else drawPortrait?.(style);
+  if (manual) typesetPortrait();
+  else drawPortrait?.(style);
 }
 remix.querySelector('button')!.onclick = () => {
   style = (style + 1) % 3;
@@ -134,6 +151,22 @@ choices.forEach((button) => {
     highlight();
   };
 });
+
+const roles = [...document.querySelectorAll<HTMLDetailsElement>('#roles details')];
+const allRoles = document.querySelector<HTMLButtonElement>('.all-roles')!;
+function updateRoles() {
+  const expanded = roles.every((role) => role.open);
+  allRoles.textContent = expanded ? 'Collapse all roles' : 'Expand all roles';
+  allRoles.setAttribute('aria-expanded', String(expanded));
+}
+for (const role of roles) role.addEventListener('toggle', updateRoles);
+allRoles.onclick = () => {
+  const expand = roles.some((role) => !role.open);
+  for (const role of roles) role.open = expand;
+  updateRoles();
+  if (!expand) document.getElementById('journey')!.scrollIntoView();
+};
+updateRoles();
 
 const example = document.querySelector<HTMLFieldSetElement>('#payments fieldset')!;
 const [first, second, funds] = example.querySelectorAll('input');

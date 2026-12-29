@@ -8,7 +8,7 @@ test.describe('A visitor follows Dmytro’s work', () => {
   test('the current employer link reveals the matching role', async ({ screen }) => {
     await screen.getByRole('link', 'ARQ').tap();
 
-    await expect(screen.getByText(/I joined as the first engineer/)).toBeVisible();
+    await expect(screen.getByText(/payment integration for USDs/)).toBeVisible();
   });
 
   test('funding before the last approval cannot release a payment', async ({ screen }) => {

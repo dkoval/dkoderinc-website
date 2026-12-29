@@ -25,6 +25,9 @@ test('presents the site identity, metadata and working links immediately', async
     (await page.locator('script[type="application/ld+json"]').first().textContent())!,
   );
   expect(JSON.stringify(schema)).toContain('"Person"');
+  const profile = page.getByRole('link', { name: 'X', exact: true });
+  await expect(profile).toHaveAttribute('href', 'https://x.com/dkovalbuzz');
+  expect(schema.sameAs).toContain(await profile.getAttribute('href'));
   await expect(contact(page)).toBeVisible();
   await expect(page.locator('a[href^="https://github.com/"]').first()).toBeVisible();
   const broken = await page
@@ -36,6 +39,40 @@ test('presents the site identity, metadata and working links immediately', async
     );
   expect(broken).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+test('presents the profile before the projects and links skills to roles', async ({ page }) => {
+  await page.goto('/#about');
+  const ids = ['home', 'about', 'work', 'journey', 'skills', 'contact'];
+  expect(await page.locator('main > section').evaluateAll((items) => items.map((el) => el.id))).toEqual(ids);
+  expect(await page.locator('nav a').evaluateAll((items) => items.map((el) => el.getAttribute('href'))))
+    .toEqual(ids.map((id) => '#' + id));
+  await page.locator('#about a[href="#rates"]').click();
+  await expect(page.locator('#rates')).toHaveJSProperty('open', true);
+  await page.locator('nav a[href="#skills"]').click();
+  await expect(page.locator('#skills')).toBeInViewport();
+  await page.locator('#skills a[href="#ubs"]').click();
+  await expect(page.locator('#ubs')).toHaveJSProperty('open', true);
+  await expect(page.locator('#ubs')).toBeInViewport();
+});
+
+test('opens every role, preserves that choice across modes and reflects individual changes', async ({ page }) => {
+  await page.goto('/#journey');
+  const all = page.locator('.all-roles');
+  const open = page.locator('#roles details[open]');
+  await all.press('Enter');
+  await expect(open).toHaveCount(7);
+  await expect(all).toHaveAttribute('aria-expanded', 'true');
+  await mode(page, 'Lo-Fi').click();
+  await expect(open).toHaveCount(7);
+  await page.locator('#glia summary').click();
+  await expect(all).toHaveText('Expand all roles');
+  await expect(open).toHaveCount(6);
+  await all.click();
+  await expect(open).toHaveCount(7);
+  await all.click();
+  await expect(open).toHaveCount(0);
+  await expect(all).toBeInViewport();
 });
 
 test('switches modes without losing the open story or its location', async ({ page }) => {

@@ -41,3 +41,10 @@ Lead owns art, build, interaction, sound and integration. Editorial agent owns v
 - The implementation kept the static Worker path, replaced the React shell, preserved root navigation and added permanent fragment targets. See the [architecture decision](../docs/adr/0001-static-portfolio.md).
 - Review rounds covered the cap and type, layout shifts, anchored navigation, delayed optional code, contact access, disabled storage, Lo-Fi layout, portrait parity and payment diagrams. See the [final validation evidence](../docs/review/README.md).
 - Vite preview verified at http://127.0.0.1:4173/ in the dedicated Rex session named dkoderinc 2027 preview. Rebuild with npm run build after changes. No remote publication. The remaining production decision belongs to Dmytro.
+
+## Review cycle · Portrait and profile
+
+- [x] Compare the original engraved profile with the third remix and test multiple ASCII densities. Use fixed scanlines with variable weight and brightness. Retain the original cap, face and smile in a new 112×60 Lo-Fi print.
+- [x] Lead with treasury payments. Put the personal Claude Code setup under tools, qualify Python and describe concurrency broadly. Show teamwork through specific examples. Keep provider counts in the case body. Use X and update the public profile link.
+- [x] Review [Jacek Spólnik’s profile](https://spolnik.github.io/AboutMe/) for the way it separates responsibilities, career history and skills. Give Dmytro’s About section the first chapter. Keep direct access to interactive work, add one control for reading every role, and separate collaboration from engineering skills.
+- [x] Verify the revised reading paths, all portrait states, accessibility checks, screenshots, mobile budgets and local Cloudflare package. See the [review report](../docs/review/README.md).

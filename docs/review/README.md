@@ -6,10 +6,10 @@ The release candidate runs locally on the `design/2027` branch. The tests below 
 
 | Check | Evidence |
 | --- | --- |
-| TypeScript, Vite and ESLint | `npm run build` and `npm run lint` exited successfully. The main JS bundle was 2.90 kB gzip and the optional portrait module 1.19 kB gzip. |
-| Playwright | 63 passed, 21 per engine on Chromium 161, Firefox 162 and WebKit 27.2. [Site tests](../../e2e/site.spec.ts) and [interaction tests](../../e2e/experience.spec.ts) |
+| TypeScript, Vite and ESLint | `npm run build` and `npm run lint` exited successfully. The main JS bundle was 3.15 kB gzip and the optional portrait module 1.30 kB gzip. |
+| Playwright | 69 passed, 23 per engine on Chromium 161, Firefox 162 and WebKit 27.2. [Site tests](../../e2e/site.spec.ts) and [interaction tests](../../e2e/experience.spec.ts) |
 | e2e.com | [Two visitor journeys](../../tests/visitor.e2e.ts) passed on the web engine's own Chromium. Tested the ARQ link and funds arriving before final approval. No paid model calls. |
-| Visual comparison | Six passing [scenarios](../../e2e/visual.spec.ts) covering 12 screenshots. Baselines captured from the redesign and compared on a repeat run. |
+| Visual comparison | Nine passing [scenarios](../../e2e/visual.spec.ts) covering 23 screenshots. Baselines captured from the redesign and compared on a repeat run. |
 | Cloudflare | Wrangler 4.177.0 packaged the final distribution with no bindings and exited on `--dry-run`. The local Worker returned HTTP 200 on the root, share image, robots and sitemap, 301 for two old assets, and the custom 404 for a missing URL. A fingerprinted script had the expected one-year immutable cache. |
 | Manual checks | Checked the public GitHub destination in Chromium, identity and contact URLs against the original site, direct fragments, pointer trails, disclosure, keyboard traversal, mobile menu and approval states. After a pointer sweep the trail canvas returned to zero illuminated pixels within one second. |
 
@@ -19,13 +19,13 @@ The release candidate runs locally on the `design/2027` branch. The tests below 
 
 | Mode | Transfer / cap | FCP | LCP | CLS | First menu input duration |
 | --- | --- | --- | --- | --- | --- |
-| Enhanced mobile | 158.4 / 200 KiB | 436 ms | 1,320 ms | 0.00074 | 16 ms |
-| Lo-Fi mobile | 14.4 / 45 KiB | 432 ms | 432 ms | 0 | 16 ms |
-| Enhanced desktop, 1440×900 | 297.2 / 370 KiB | — | — | — | — |
+| Enhanced mobile | 160.7 / 200 KiB | 448 ms | 1,336 ms | 0.00082 | 16 ms |
+| Lo-Fi mobile | 16.6 / 45 KiB | 460 ms | 460 ms | 0 | 16 ms |
+| Enhanced desktop, 1440×900 | 299.5 / 370 KiB | — | — | — | — |
 
-The desktop sample was an unthrottled cold visit to the final Rex preview, 304,299 encoded bytes across eight requests. The Lo-Fi browser test also checks that no web font or portrait bitmap loads on a cold manual visit.
+The desktop sample was an unthrottled cold visit to the final Rex preview, 306,699 encoded bytes across eight requests. The Lo-Fi browser test also checks that no web font or portrait bitmap loads on a cold manual visit.
 
-The first Enhanced mobile run had a CLS of 0.123. Two late changes moved the introduction. Reserving the control row and sizing the introduction independently of the fallback font reduced it to 0.00074. Deferred canvas work, bounded pointer trails, the smaller mobile image and static reading mode limit ongoing rendering cost.
+The first Enhanced mobile run had a CLS of 0.123. Two late changes moved the introduction. Reserving the control row and sizing the introduction independently of the fallback font reduced it below 0.001. Deferred canvas work, bounded pointer trails, the smaller mobile image and static reading mode limit ongoing rendering cost.
 
 The [Core Web Vitals](https://web.dev/articles/vitals) targets are LCP at most 2.5 seconds, CLS at most 0.10 and INP at most 200 ms at the field 75th percentile. The lab test measures one input event. Field INP, performance on physical phones, sustained heat and battery impact remain unmeasured.
 
@@ -45,4 +45,15 @@ This is an automated and manual accessibility review against [WCAG 2.2](https://
 | 768×1024 | [Tablet](screens/Enhanced-768.png) | [Manual](screens/Lo-Fi-768.png) |
 | 1440×900 | [Desktop](screens/Enhanced-1440.png) | [Manual](screens/Lo-Fi-1440.png) |
 
+[About](screens/about.png) · [Expanded roles](screens/roles.png) · [Skills](screens/skills.png)
+
 [Two approvals, no funds](screens/payment.png) · [Rate source after switch](screens/rates.png) · [ECC design evidence](evidence.json)
+
+### Portrait review
+
+The original third remix displaced bright scanlines across one another. Each line now stays in its own band. A second review caught speckling on Firefox and WebKit and the loss of midtones on small screens. All three engines were visually checked after the sampling change. The ASCII print uses a dim background behind the glyphs. The Lo-Fi prints are text only, with nine shades to retain the facial features when the alphabet changes. The screenshot tests catch future rendering changes. Personal likeness remains a judgment for Dmytro.
+
+| Viewport | Enhanced ASCII | Enhanced scanlines | Lo-Fi binary | Lo-Fi blocks |
+| --- | --- | --- | --- | --- |
+| 390×844 | [ASCII](screens/ASCII-390.png) | [Scanlines](screens/Scanlines-390.png) | [Binary](screens/Binary-390.png) | [Blocks](screens/Blocks-390.png) |
+| 1440×900 | [ASCII](screens/ASCII-1440.png) | [Scanlines](screens/Scanlines-1440.png) | [Binary](screens/Binary-1440.png) | [Blocks](screens/Blocks-1440.png) |

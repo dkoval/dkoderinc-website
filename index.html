@@ -26,7 +26,7 @@
         "jobTitle": "Senior Backend Engineer",
         "url": "https://dkoderinc.com/",
         "image": "https://dkoderinc.com/images/dmytro.webp",
-        "sameAs": ["https://github.com/dkoval", "https://linkedin.com/in/dmytrokoval", "https://twitter.com/dkovalbuzz"],
+        "sameAs": ["https://github.com/dkoval", "https://linkedin.com/in/dmytrokoval", "https://x.com/dkovalbuzz"],
         "worksFor": {"@type": "Organization", "name": "ARQ"},
         "knowsAbout": ["Treasury payments", "Foreign exchange", "Java", "Kotlin", "Distributed systems"]
       }
@@ -71,9 +71,10 @@
         </div>
         <nav id="primary" aria-label="Primary">
           <a href="#home" aria-current="location">Home</a>
-          <a href="#work">Work</a>
-          <a href="#journey">Journey</a>
           <a href="#about">About</a>
+          <a href="#work">Work</a>
+          <a href="#journey">Experience</a>
+          <a href="#skills">Skills</a>
           <a href="#contact">Contact</a>
         </nav>
       </div>
@@ -88,41 +89,72 @@
               Senior Backend Engineer
             </div>
             <h1>Dmytro <span>Koval</span></h1>
-            <p>I build systems that move money. <br>Today, that’s payments and foreign exchange at <a href="#arq">ARQ</a>.</p>
+            <p>I build systems that move money. <br>Today I look after treasury payments at <a href="#arq">ARQ</a>.</p>
             <div class="actions">
               <a class="primary" href="#work">Explore work <svg aria-hidden="true"><use href="#down"/></svg></a>
               <a href="#contact">Get in touch <svg aria-hidden="true"><use href="#out"/></svg></a>
             </div>
           </div>
-          <pre class="ascii" aria-hidden="true">                               ...     :
-                        .=**+===+++**=//..
-                      /x=/::....::::/=*%+/..
-                    :*+/::.....::::::::/+x+/::
-                   :+=:::......::::::::::=*=/:..
-                  .++:::::::///======/::.:/=:.  .
-                  :=/::/+*=/::://=*#%*=/::/=/.  .
-                  ==/+*/.           .:*+/.://.
-                 .///++: .  .:///:.    .==//=:.
-                :=*+=%%=::.. ./+=:  ...:+//==:.
-                .=#x*@@#*+////+x*=::/==*@%+*+/..
-                 :*#@@@@@@#%%#@@@@#%%#@@@%*%*/.
-                 .:x#@@@@%*xxx%@@@%x@@@@@#%x/.. :
-                .   /%#%*+*%x*++x%#x+#@@@@*:. . .
-                    .x#x%###@#%%##%+*###=:.     .
-                .   :xx+*x#@%+=*#@@####*..
-                   .+##+//+x##%@@#x*%*:.
-              :::/+%###%+/:::::/===*x:  .:
-            .:+**=:+%###x**+///=*%@@*:.:   ...
-        :=**%x=::...+%##xxxxx**%#@@#+/=+=::::..
-     :=++//://::...../x#%xxx%xxx##@##=::=+*%%x=/.
-   ./=/:://////:........+#%%%%+*x####%:.::::/=*%x=:..
-   .....:.///:/:..:.:.....:+%##%#@###@=....::://=*x+/:.
-      .....////:::.:::..:.....:/+xxx+:......::///:/==/:..
-      .. . :/:.:/:.....................:.....::/:.::./:.
-         .  :: ::......:... .....:...:.:.......:.  . .:..
-         .   ..::  ... :..   ....:./....... ..     .. .
-             .         .     .. ...:. ..  .  .     .
-             .               .. ....   .           .</pre>
+          <pre class="ascii" role="img" aria-label="Dmytro in a baseball cap, drawn with text">                                                  .                     ..
+                                                 .=ixww0k0Zkwxxio+-     ..
+                                            -ixkZ0kwiioiooioxwxoowk0o+:           ..
+                                        =xkZ0xot+=====+=+it+ioiooxwxxw00ki-
+                                     .iZ0iit==-========+==+-++=+t+ttoxwioxw0t
+                                   .+0ko+=+-====-=-========+======+++iixwoio0w
+                                  -wZi==-====-======-==-+===t==-===++=++iixooxk:
+                                .-Zwt==+=======-===-=-+==+===++++=+====+++tiwtxk      .
+                               :=0k+=-======-==-=-========+========-==+==t+twxx0+ ......
+                              .=ko==-+-==-+-==-+-=====-+===++-=--=-==+=-+==+twook  .  .
+                            ..=ow====+-+-==-+-==-=-====-==-++=+-===+=+-=+-+++ioxk+......
+                            .=-0t:+-+-==-=-==-=-=====-+-=+-===t=+=++-==+=-+-==+xto    .
+                        .   --ikt-+===-====-====-+==+======++-+===++-=+-====-==tiw:......
+                           .=:Zt===+-+-==-=-==-=-====+-+=+tio=+++=tit=+=+===-==+iii   .
+                           :-xk+-=-==-=-:=-+=+itiiioixooxiiiooiooooiot+ii=-=+-+=++o
+                           =t0+===+==-:-+ioooooxooiiiiooxwxxww0Zkwwwiioo+=+=+-==+to-. .
+                        . :-ki=-==-.=+oiwooi==..         .-=+i0W8kooiii+ti+=-=-==tot  .
+                        . :=Zt==..=ooxxo=:      .    . .       :+xxwxxooot+t+=-==+xi
+                        . -ww=--=oxxx+.              .  .         .+x0kwooi+===-==xx- .
+                         .-x=. ixoi:    .    .   .. .                :ikoiiti-:-=+ix=
+                         ::t :ixi:-=-  ...  ... =======-:---:-: .. .   -oxiooit:-iowx ...
+                         .-= =i=-Zko=- .::::...  -===t=+=-=+==-    ...  .=ooxoti==xio
+                        =#%8o+==k#%0+===-:--: ..:==+iooioi+=++: . ......  -ixwxiit+ox ...
+                       :kWxowi-t%%Wwitt==-:o .-=  -=+txoixi--=+-:. .  .  .  tiwkwi:=w
+                       +8wtZ0o-x#%WZtt+:--   -+-..:==+oxii+==- .  -----: :=t+-ioiww=i-
+                       i%oZ%%k=8#%%8xitiit+=====:--=-tixo+-== --:x  :=:=t+t8#k-txw8Z00=
+                       =Ww%%0+:W#%%%Wxwoiot++======+tooooi+==--=-  -=: =+ok%@%Wt+owZW80
+                       :kW%Zio0%#%%%%%80xoiiioittiioowZ8Z8k+==++++tttiiitoZ@@%%xt00Wxt8
+                       .+%%k+ZWW%%WWWWWW8woititiiiio0%%%WW8Zxitt+tttokZ8W8W##%Wxw#W%ZiZ
+                      . :w#88%WWW%%W%WWWWWWW8xwwk008WWWW%%W8WWZ0xxw8WWW%%%@#@WWii%%%0i0
+                         :08%#WW%%%%%%W%WW%WWWWWWWWWWW%%#@##%WWWWWWWWW%#@####%Wkto0%0ko
+                      .  .+##%WWWWWWWWWWWWWWktt0WWWWWWW@@##%WZWWW%WW##@@@#####%%wow%Zk
+                     .    .k@%W%%WWWW8WWW8wi+txWWWW88W%######8+k8W##@@@@#####%#%0x80k.
+                     .     .+ix8%WWWW88Zx+t=ikwt-=+wk00W%WZW%Wo=tZW%@@@@@##%%%#%WZZ0:
+                     .     .   k%%WWW8k+=+tto0xttt+++++k0wix888t=t08#@@#####W@@#Zkk:
+                           .   Z%%xi0Zt++t+tioott+t++=t++ixx088kt+tkW#@##%#%%##%8i
+                           .   k%%8tiwott++iowZkwkowiitiiokZZ88Zo+-=8####%%%8WWk:  .   .
+                           .   o%%8oxo88iti+++ti+iitwkwZ088ZZZZx+++=0##%#%%Zwt.    .
+                               =%%W88i0W0wk88k0Z0xoxixxkZZ0Zkoxttixo8%W8%%8Z
+                               -08wtotox8WW%WWWWW8W8WZZ80%W%#%%kxwk8WW8WW8Zw
+                               :8wiooiii0WWWW%W88Z08ZZ88%###%W%WWWWWWW8WWZZ-   .
+                               :@0tiioiiikZ0W%Wkioiitio08%8W%%%8W88W8W88Z0x
+                         .     -@%wtiiiitotkWW%%xxxwox8W%WWWW8W88888WW8ZZo     .
+                            . .t%%8xiti++iiow8W8%W%%wZW%%WW888Z8ZZZ88Z0w=
+                           ..:=Z#WWWo==-=+i+twkWZW8Zi0WW8WZ8Zwxxo08Z0x-
+                        ..:=+to#%W8W8o==---+tt+owkZkx0Z80Zkooto+t8Wo:      .-.
+                   . ..:+t+tw0W%%WW8Wkot==----==t++++ioii+tttttxwZx         .      .      :
+                ..:--toi=--Z%8Z%%WW8WZ0xit===--:-=----===++ttx00Z%i:  . .          :      :
+     .        ..:=txxi+-::-Z800W%WW8WZ00oooi++-=--:----==tok0Z88@%-:  . :. .    .  -
+         . :.-=tx0wt===-..-oZZZW%W%8WZZ0wwxxwott=+=+=+tix08%#%#W@Zi+-:: .. .. .    =   -
+       ..:-=twkkoi+-:--:..:-o0Z8#WW8WZZZwwwkkkwwiitook0W%#@##%###x=ixi=-:..:. - .. =   .
+   . ::=ttxwkkii==-=:-::.:..:iZ8%W%8WZZZkkw0kZk0wwxwxk8%@#%#%%#%%Z==+twwx+===.=-=:-t:. -      ::
+  ..:==---+tit=-:-::.:.:......tk888ZZkkkwxxww0kkwwooiixk08W%%W%W8%o.-+==iwxoi+ttt=+i=-:=..: .
+ ..:.:....:::-::.::...::.......-w0000kkkxxxxxkkkxwoxtitx0Z8ZZ8WZ08Z=.:-::=iixowkkxwwit+=-:-::.  ...
+ .......:.:::-:..::..:.-........:twk0wwwxxoooxwkxxoxoxxwk0kkZZZk00Zx:.::::-+i-ttxwZZkxoi+-=-.. .  .
+   ..........:::.......=:.........:+oxxxoooitioxiitiioooxoowkwwxwxwx=...:..::-::==ttoiwxo++-::... .
+   . ........::::.. ......... . .....=tiiiit+ttoii=--=++tiioxooioioo+:........-..:---:=+tio+==:....  .
+     . .............   ... ..  ..     .-++tt++++tt+=--===++ittttt+tt+-..  ... .. .:::.::--=+t+-::.. ..
+        .... ......         .            .:-=====+==-----==+==========.   ..   .. ........::-==-:::....
+             . . .          .               ..::::-:::::::::::::::::::.         .   . ... .....:::...</pre>
           <div class="portrait" role="img" aria-label="Dmytro wearing a baseball cap, drawn in green code">
             <div class="print"></div>
             <canvas id="render" hidden></canvas>
@@ -147,14 +179,14 @@
       <!-- story -->
       <section id="contact" class="chapter contact">
         <div class="chapter-title">
-          <span class="eyebrow">04 / Contact</span>
+          <span class="eyebrow">05 / Contact</span>
           <h2>Get in touch</h2>
         </div>
         <div class="links">
           <a href="mailto:dkoderinc@gmail.com">dkoderinc@gmail.com <svg aria-hidden="true"><use href="#out"/></svg></a>
           <a href="https://github.com/dkoval">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
           <a href="https://linkedin.com/in/dmytrokoval">LinkedIn <svg aria-hidden="true"><use href="#out"/></svg></a>
-          <a href="https://twitter.com/dkovalbuzz">Twitter / X <svg aria-hidden="true"><use href="#out"/></svg></a>
+          <a href="https://x.com/dkovalbuzz">X <svg aria-hidden="true"><use href="#out"/></svg></a>
         </div>
       </section>
     </main>
