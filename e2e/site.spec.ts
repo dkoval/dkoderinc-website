@@ -47,8 +47,11 @@ test('presents the profile before the projects and links skills to roles', async
   expect(await page.locator('main > section').evaluateAll((items) => items.map((el) => el.id))).toEqual(ids);
   expect(await page.locator('nav a').evaluateAll((items) => items.map((el) => el.getAttribute('href'))))
     .toEqual(ids.map((id) => '#' + id));
-  await page.locator('#about a[href="#rates"]').click();
-  await expect(page.locator('#rates')).toHaveJSProperty('open', true);
+  await expect(page.locator('#about').getByRole('link', { name: 'ARQ USDs' }))
+    .toHaveAttribute('href', 'https://reserves.bridge.xyz/usds_arq');
+  await page.locator('#about a[href="#base-crm"]').click();
+  await expect(page.locator('#base-crm')).toHaveJSProperty('open', true);
+  await expect(page.locator('#base-crm')).toBeInViewport();
   await page.locator('nav a[href="#skills"]').click();
   await expect(page.locator('#skills')).toBeInViewport();
   await page.locator('#skills a[href="#ubs"]').click();

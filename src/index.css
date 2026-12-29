@@ -1124,10 +1124,11 @@ footer svg {
     display: inline;
   }
   .intro p {
-    max-width: 48vw;
+    max-width: 54vw;
     font-size: 15px;
     line-height: 1.4;
     margin: 0;
+    text-wrap: balance;
   }
   .intro p br {
     display: none;
@@ -1419,6 +1420,7 @@ footer svg {
 }
 [data-mode='lofi'] .intro p {
   max-width: 57%;
+  text-wrap: balance;
 }
 @media (max-width: 720px) and (min-height: 501px), (max-width: 499px) {
   [data-mode='lofi'] .ascii {
