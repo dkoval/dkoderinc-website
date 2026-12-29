@@ -8,7 +8,7 @@
     "empty": {"status":"not-applicable","reason":"A fixed set of stories ships inside the document. There are no filters, searches or remote feeds to return empty results."},
     "error": {"status":"pass","evidence":"Missing route returned the branded 404 in local Wrangler, with a working home link."},
     "partial": {"status":"pass","evidence":"Disclosures and contact worked with scripting disabled. Unavailable canvas and missing images retained the mode and contact controls."},
-    "success": {"status":"pass","evidence":"Three conditions produced the ready state. Removing one approval immediately restored the hold."},
+    "success": {"status":"pass","evidence":"Both projects are visible at 1280×800. The ARQ link opens the current role and existing project bookmarks lead to the relevant experience."},
     "permission": {"status":"pass","evidence":"Simulated denied localStorage. Both mode controls continued to work in memory."}
   },
   "renderedEvidence": [
@@ -18,8 +18,8 @@
     {"viewport":"768x1024","artifact":"screens/Lo-Fi-768.png","observation":"The text portrait and introduction fit without colliding with the controls."},
     {"viewport":"1440x900","artifact":"screens/Enhanced-1440.png","observation":"Two-line name balances the cap portrait. Detail in the raster is concentrated away from the copy."},
     {"viewport":"1440x900","artifact":"screens/Scanlines-1440.png","observation":"Shading preserves the cap, nose and smile across horizontal lines."},
-    {"viewport":"1440x900","artifact":"screens/skills.png","observation":"The skills index separates collaboration examples from languages and tooling."},
-    {"viewport":"1280x800","artifact":"screens/payment.png","observation":"Two lit paths converge while the missing funds path and status show the hold."},
-    {"viewport":"390x844","artifact":"screens/rates.png","observation":"The handover diagram retains both source names and a readable status."}
+    {"viewport":"1440x900","artifact":"screens/skills.png","observation":"Leadership and technical skills share a short index. The contact links follow directly."},
+    {"viewport":"1280x800","artifact":"screens/work.png","observation":"Both selected projects fit together, with the technical lead role visible above the UBS story."},
+    {"viewport":"390x844","artifact":"screens/trade-search.png","observation":"A direct link shows the full trade search case and the next project heading below it."}
   ]
 }

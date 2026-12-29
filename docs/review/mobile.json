@@ -20,56 +20,56 @@
     {
       "mode": "enhanced",
       "requests": 8,
-      "encodedBytes": 164583,
+      "encodedBytes": 163058,
+      "fcpMs": 440,
+      "lcpMs": 1324,
+      "cls": 0.001155791900854624,
+      "firstInputToPaintMs": 16
+    },
+    {
+      "mode": "lofi",
+      "requests": 4,
+      "encodedBytes": 15514,
+      "fcpMs": 420,
+      "lcpMs": 448,
+      "cls": 0,
+      "firstInputToPaintMs": 16
+    },
+    {
+      "mode": "enhanced",
+      "requests": 8,
+      "encodedBytes": 163058,
+      "fcpMs": 440,
+      "lcpMs": 1324,
+      "cls": 0.001155791900854624,
+      "firstInputToPaintMs": 16
+    },
+    {
+      "mode": "lofi",
+      "requests": 4,
+      "encodedBytes": 15514,
       "fcpMs": 452,
+      "lcpMs": 452,
+      "cls": 0,
+      "firstInputToPaintMs": 16
+    },
+    {
+      "mode": "enhanced",
+      "requests": 8,
+      "encodedBytes": 163058,
+      "fcpMs": 448,
       "lcpMs": 1340,
-      "cls": 0.0008197613384982828,
+      "cls": 0.001155791900854624,
       "firstInputToPaintMs": 16
     },
     {
       "mode": "lofi",
       "requests": 4,
-      "encodedBytes": 17039,
-      "fcpMs": 468,
-      "lcpMs": 468,
+      "encodedBytes": 15514,
+      "fcpMs": 440,
+      "lcpMs": 440,
       "cls": 0,
-      "firstInputToPaintMs": 16
-    },
-    {
-      "mode": "enhanced",
-      "requests": 8,
-      "encodedBytes": 164583,
-      "fcpMs": 448,
-      "lcpMs": 1328,
-      "cls": 0.0008197613384982828,
-      "firstInputToPaintMs": 16
-    },
-    {
-      "mode": "lofi",
-      "requests": 4,
-      "encodedBytes": 17039,
-      "fcpMs": 460,
-      "lcpMs": 460,
-      "cls": 0,
-      "firstInputToPaintMs": 16
-    },
-    {
-      "mode": "enhanced",
-      "requests": 8,
-      "encodedBytes": 164583,
-      "fcpMs": 448,
-      "lcpMs": 1336,
-      "cls": 0.0008197613384982828,
-      "firstInputToPaintMs": 16
-    },
-    {
-      "mode": "lofi",
-      "requests": 4,
-      "encodedBytes": 17039,
-      "fcpMs": 460,
-      "lcpMs": 460,
-      "cls": 0,
-      "firstInputToPaintMs": 16
+      "firstInputToPaintMs": 8
     }
   ]
 }

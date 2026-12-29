@@ -4,6 +4,7 @@ export function initSound() {
   const key = 'dkoder-sound-enabled';
   let enabled = false;
   let audio: AudioContext | undefined;
+  let pending: AudioBufferSourceNode | undefined;
   try {
     enabled = localStorage.getItem(key) === '1';
   } catch {
@@ -25,11 +26,9 @@ export function initSound() {
   if (!window.AudioContext) return unavailable();
   display();
 
-  async function click(frequency: number) {
+  function click(frequency: number) {
     try {
       audio ??= new AudioContext();
-      if (audio.state !== 'running') await audio.resume();
-      if (!enabled) return;
       const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * 0.105), audio.sampleRate);
       const samples = buffer.getChannelData(0);
       for (let i = 0; i < samples.length; i++) {
@@ -42,6 +41,18 @@ export function initSound() {
       const source = audio.createBufferSource();
       source.buffer = buffer;
       source.connect(audio.destination);
+      // Schedule on the gesture itself. If the device is slow to wake up,
+      // discard stale clicks instead of playing a backlog when it returns.
+      if (audio.state !== 'running') {
+        pending?.disconnect();
+        pending = source;
+        void audio.resume().catch(unavailable);
+        window.setTimeout(() => {
+          if (pending !== source) return;
+          if (audio?.state !== 'running') source.disconnect();
+          pending = undefined;
+        }, 250);
+      }
       source.start();
     } catch {
       unavailable();
@@ -49,7 +60,7 @@ export function initSound() {
   }
 
   document.addEventListener('click', (event) => {
-    const control = (event.target as Element).closest('button, a, summary, input');
+    const control = (event.target as Element).closest('button, a, summary');
     if (!control) return;
     if (control === button) {
       enabled = !enabled;
@@ -60,6 +71,10 @@ export function initSound() {
         /* Session only */
       }
     }
-    if (enabled) void click(control === button ? 820 : control.matches('summary') ? 370 : 540);
+    if (enabled) click(control === button ? 820 : control.matches('summary') ? 370 : 540);
+    else if (pending) {
+      pending.disconnect();
+      pending = undefined;
+    }
   });
 }

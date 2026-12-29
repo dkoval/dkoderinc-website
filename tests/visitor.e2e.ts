@@ -7,18 +7,12 @@ test.describe('A visitor follows Dmytro’s work', () => {
 
   test('the current employer link reveals the matching role', async ({ screen }) => {
     await screen.getByRole('link', 'ARQ').tap();
-
-    await expect(screen.getByText(/payment integration for USDs/)).toBeVisible();
+    await expect(screen.getByText(/payment integration for ARQ USDs/)).toBeVisible();
   });
 
-  test('funding before the last approval cannot release a payment', async ({ screen }) => {
+  test('the main work link reaches the two projects without extra clicks', async ({ screen }) => {
     await screen.getByRole('link', 'Explore work').tap();
-    const example = screen.getByRole('group', 'Try the balance check');
-    await example.waitFor();
-
-    await example.getByRole('checkbox', 'Funds received').tap();
-    await example.getByRole('checkbox', 'Second approval').tap();
-
-    await expect(example.getByRole('status')).toHaveText('1/2 approvals');
+    await expect(screen.getByText('Streaming search for trades and orders')).toBeVisible();
+    await expect(screen.getByText('One API for treasury payouts')).toBeVisible();
   });
 });

@@ -62,16 +62,16 @@ test('recruiter reading path', async ({ page }) => {
   await expect(page).toHaveScreenshot('roles.png');
 });
 
-test('work diagrams', async ({ page }) => {
+test('featured work in both editions', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/#work');
-  await page.getByLabel('First approval').check();
-  await page.getByLabel('Second approval').check();
-  await page.mouse.move(0, 0);
-  await expect(page).toHaveScreenshot('payment.png');
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot('work.png');
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#rates');
-  await page.getByRole('button', { name: 'After switch' }).click();
+  await page.goto('/#trade-search');
+  await expect(page).toHaveScreenshot('trade-search.png');
+  await page.getByRole('button', { name: 'Lo-Fi' }).click();
+  await page.goto('/#work');
   await page.mouse.move(0, 0);
-  await expect(page).toHaveScreenshot('rates.png');
+  await expect(page).toHaveScreenshot('work-lofi.png');
 });

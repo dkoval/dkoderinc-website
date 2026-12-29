@@ -16,6 +16,10 @@ function setMenu(open: boolean) {
 menu.onclick = () => setMenu(!nav.classList.contains('open'));
 document.addEventListener('click', (event) => {
   if (!menu.contains(event.target as Node)) setMenu(false);
+  // A second visit to the same fragment does not emit hashchange.
+  const link = (event.target as Element).closest('a[href^="#"]');
+  const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+  if (!modified && link?.getAttribute('href') === location.hash) openTarget();
 });
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && nav.classList.contains('open')) {
@@ -28,19 +32,34 @@ document.addEventListener('focusin', (event) => {
 });
 
 // Several sections can share the last scroll position on a tall screen.
-function readingAnchor() {
+const atPageEnd = () => Math.ceil(scrollY + innerHeight) >= root.scrollHeight;
+let clampedAnchor: Element | undefined;
+
+function readingAnchor(keepParagraph = false) {
   const top = header.offsetHeight;
-  const atEnd = Math.ceil(scrollY + innerHeight) >= root.scrollHeight;
+  const atEnd = atPageEnd();
+  if (!atEnd || clampedAnchor?.closest('details:not([open])')) clampedAnchor = undefined;
+  if (clampedAnchor) return clampedAnchor;
   const target = document.querySelector('main :target');
   if (target) {
     const y = target.getBoundingClientRect().top;
-    if (y >= top - 5 && (y <= top + 32 || (atEnd && y < innerHeight))) return target;
+    // Include the gap below the header and the extra space above project headings.
+    if (y >= top - 5 && (y <= top + 40 || (atEnd && y < innerHeight))) return target;
   }
   if (atEnd) return sections.at(-1)!;
+  // During a mode change, preserve text at the reading edge even if the
+  // navigation already highlights the next chapter.
+  if (keepParagraph) {
+    for (const item of document.querySelectorAll('main .prose p, main dd')) {
+      if (item.closest('details:not([open])')) continue;
+      const rect = item.getBoundingClientRect();
+      if (rect.top <= top + 16 && rect.bottom > top + 8) return item;
+    }
+  }
   const line = Math.max(top + 20, innerHeight * 0.27);
   const section = sections.findLast((item) => item.getBoundingClientRect().top <= line) ?? sections[0];
   return (
-    [...section.querySelectorAll('details')].find((item) => {
+    [...section.querySelectorAll('article, details')].find((item) => {
       const rect = item.getBoundingClientRect();
       return rect.top <= line && rect.bottom > top + 10;
     }) ?? section
@@ -58,18 +77,17 @@ window.addEventListener('scroll', highlight, { passive: true });
 window.addEventListener('resize', highlight);
 
 function openTarget() {
-  const target = document.getElementById(location.hash.slice(1));
-  if (target instanceof HTMLDetailsElement) {
-    if (target.closest('#work')) {
-      document
-        .querySelectorAll<HTMLDetailsElement>('#work details')
-        .forEach((item) => (item.open = item === target));
-    } else target.open = true;
-    target.scrollIntoView({ behavior: 'instant' });
-  }
+  clampedAnchor = undefined;
+  const target = document.querySelector('main :target');
+  // The former #rates and #streams bookmarks now point to role summaries.
+  const role = target?.closest('details');
+  if (role) role.open = true;
+  // After Back or a reload, stored pixels may belong to the other edition.
+  (role ?? target)?.scrollIntoView({ behavior: role ? 'instant' : 'auto' });
   highlight();
 }
-window.addEventListener('hashchange', openTarget);
+window.addEventListener('hashchange', () => requestAnimationFrame(openTarget));
+window.addEventListener('pageshow', () => requestAnimationFrame(openTarget));
 
 const remix = document.querySelector<HTMLElement>('.remix')!;
 const ascii = document.querySelector<HTMLElement>('.ascii')!;
@@ -133,7 +151,7 @@ choices.forEach((button) => {
   button.onclick = () => {
     const next = button.dataset.choice!;
     if (next === root.dataset.mode) return;
-    const anchor = readingAnchor();
+    const anchor = readingAnchor(true);
     const previousTop = anchor.getBoundingClientRect().top;
     root.dataset.mode = next;
     try {
@@ -142,12 +160,15 @@ choices.forEach((button) => {
       /* Session only */
     }
     updateMode();
-    if (anchor.id === 'home' || previousTop >= 0) anchor.scrollIntoView({ behavior: 'instant' });
+    if (anchor.matches('#home, p, dd') || previousTop >= 0) anchor.scrollIntoView({ behavior: 'instant' });
     else {
       const rect = anchor.getBoundingClientRect();
       const offset = Math.min(-previousTop, Math.max(0, rect.height - innerHeight / 2));
       window.scrollBy({ top: rect.top + offset, behavior: 'instant' });
     }
+    // The compact edition can fit several final chapters in the same viewport.
+    // Remember the reader's place until they scroll away or follow a new link.
+    clampedAnchor = atPageEnd() ? anchor : undefined;
     highlight();
   };
 });
@@ -167,30 +188,6 @@ allRoles.onclick = () => {
   if (!expand) document.getElementById('journey')!.scrollIntoView();
 };
 updateRoles();
-
-const example = document.querySelector<HTMLFieldSetElement>('#payments fieldset')!;
-const [first, second, funds] = example.querySelectorAll('input');
-function checkPayment() {
-  const count = Number(first.checked) + Number(second.checked);
-  const state = count < 2 ? count + '/2 approvals' : funds.checked ? 'Ready for payout' : 'Waiting for funds';
-  example.querySelector('output')!.value = state;
-  example.classList.toggle('ready', count === 2 && funds.checked);
-}
-example.onchange = checkPayment;
-window.addEventListener('pageshow', checkPayment);
-
-const feeds = document.querySelector('.feeds')!;
-const steps = feeds.querySelectorAll('button');
-steps.forEach((step, index) => {
-  step.onclick = () => {
-    steps.forEach((other) => other.setAttribute('aria-pressed', String(step === other)));
-    feeds.classList.toggle('switched', index === 1);
-    feeds.querySelector('output')!.value =
-      index === 1
-        ? 'New feed serves prices. The original source is out of the request path.'
-        : 'Original feed serves prices. The new feed runs in parallel for comparison.';
-  };
-});
 
 initSound();
 root.classList.add('interactive');

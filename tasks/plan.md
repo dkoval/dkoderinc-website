@@ -22,7 +22,7 @@ The live page and source at 745fbb6 have one root URL, a cap portrait, command s
 
 ## Contract
 
-Visitors evaluating Dmytro see his name, role, field, work and contact paths immediately. Readers can expand each case and career entry or deep-link to it. Native scroll, links and disclosure always work. Mode switching keeps the reading position and open state. Enhanced on first visit. Lo-Fi avoids any large images or font downloads. Sound silent until explicitly enabled. No continuous decorative render loop. No dynamic content source, empty list, login or account states. The text is present while loading. Missing script, canvas, image, audio, storage or reduced motion must not prevent reading. Persistent preferences where possible.
+Visitors evaluating Dmytro see his name, role, field, work and contact paths immediately. Readers can deep-link to both visible articles and expand each career entry. Native scroll, links and disclosure always work. Mode switching keeps the reading position and open state. Enhanced on first visit. Lo-Fi avoids any large images or font downloads. Sound silent until explicitly enabled. No continuous decorative render loop. No dynamic content source, empty list, login or account states. The text is present while loading. Missing script, canvas, image, audio, storage or reduced motion must not prevent reading. Persistent preferences where possible.
 
 Target 320x568, 390x844, 768x1024 and 1440x900 plus landscape. Keyboard, touch, pointer, readable at zoom, visible focus, automated contrast and accessibility checks plus visual review. Test Chromium, Firefox, WebKit and throttled Chromium. Cold first-view transfer caps 200 KiB mobile Enhanced, 370 KiB desktop Enhanced, 45 KiB Lo-Fi. Target LCP <=2.5s, CLS <=0.10, INP <=200ms at field p75. Lab evidence is a proxy only.
 
@@ -51,3 +51,11 @@ Lead owns art, build, interaction, sound and integration. Editorial agent owns v
 - [x] Refine About to lead with payments and FX experience since 2007 and the scope of treasury engineering at ARQ. Keep the applied mathematics degree without naming the institution or its city. Check the published HTML and earlier roles in both editions.
 - [x] Show the demands of fintech through the rollout of ARQ’s shared exchange rate feed. Keep education and languages in Skills so About focuses on engineering decisions and responsibility for live systems.
 - [x] Broaden the introduction and search previews to distributed systems. Connect the profile to work across industries and describe fintech as the current focus. Remove the rollout anecdote from About, keep the interactive FX case in Selected Work and link [ARQ USDs](https://reserves.bridge.xyz/usds_arq) to Bridge’s public reserves page.
+
+## Editorial review · 29 December 2026
+
+- [x] Compare [Jacek’s profile](https://spolnik.github.io/AboutMe/) with the current reading path. Have editorial, design and evidence reviewers challenge which details deserve space. Verify technical leadership against the CV and the streaming search presentation. Keep private materials out of the repo.
+- [x] Lead with hands-on engineering and show two decisions through the work. Make UBS Neo FX and ARQ visible together. Retire both diagrams, provider counts and the separate teamwork anecdotes. Keep Glia only in the chronology.
+- [x] Preserve fragment links, keyboard access, both modes and the reading position. Review the rendered result independently, test the revised visitor journeys, update screenshots, check performance and verify the local build.
+
+The two articles replace the earlier interactive cases. The former rate and price stream bookmarks open the corresponding experience entries. Independent testing also identified lost reading position after switching modes or returning through history. The [updated report](../docs/review/README.md) records the fixes, the Firefox audio limitation and the final checks.

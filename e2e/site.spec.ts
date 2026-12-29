@@ -41,7 +41,7 @@ test('presents the site identity, metadata and working links immediately', async
   expect(errors).toEqual([]);
 });
 
-test('presents the profile before the projects and links skills to roles', async ({ page }) => {
+test('opens with a profile that links to the two featured projects', async ({ page }) => {
   await page.goto('/#about');
   const ids = ['home', 'about', 'work', 'journey', 'skills', 'contact'];
   expect(await page.locator('main > section').evaluateAll((items) => items.map((el) => el.id))).toEqual(ids);
@@ -49,14 +49,14 @@ test('presents the profile before the projects and links skills to roles', async
     .toEqual(ids.map((id) => '#' + id));
   await expect(page.locator('#about').getByRole('link', { name: 'ARQ USDs' }))
     .toHaveAttribute('href', 'https://reserves.bridge.xyz/usds_arq');
-  await page.locator('#about a[href="#base-crm"]').click();
-  await expect(page.locator('#base-crm')).toHaveJSProperty('open', true);
-  await expect(page.locator('#base-crm')).toBeInViewport();
-  await page.locator('nav a[href="#skills"]').click();
-  await expect(page.locator('#skills')).toBeInViewport();
-  await page.locator('#skills a[href="#ubs"]').click();
-  await expect(page.locator('#ubs')).toHaveJSProperty('open', true);
-  await expect(page.locator('#ubs')).toBeInViewport();
+  expect((await page.locator('main').textContent())!.match(/Glia/g)).toHaveLength(1);
+  await expect(page.locator('#glia summary')).toContainText('Glia');
+  for (const id of ['trade-search', 'payments']) {
+    await page.locator(`#about a[href="#${id}"]`).click();
+    await expect(page.locator('#' + id + ' h3')).toBeInViewport();
+    await page.goBack();
+    await expect(page.locator('#about')).toBeInViewport();
+  }
 });
 
 test('opens every role, preserves that choice across modes and reflects individual changes', async ({ page }) => {
@@ -78,14 +78,13 @@ test('opens every role, preserves that choice across modes and reflects individu
   await expect(all).toBeInViewport();
 });
 
-test('switches modes without losing the open story or its location', async ({ page }) => {
-  await page.goto('/#work');
+test('switches modes without losing the expanded role or its location', async ({ page }) => {
+  await page.goto('/#arq');
   await expect(mode(page, 'Enhanced')).toHaveAttribute('aria-pressed', 'true');
-  const story = page.locator('#work details').first();
-  if (!(await story.evaluate((el) => el.hasAttribute('open')))) await story.locator('summary').click();
+  const story = page.locator('#arq');
   await expect(story).toHaveJSProperty('open', true);
   await mode(page, 'Lo-Fi').click();
-  await expect(page).toHaveURL(/#work$/);
+  await expect(page).toHaveURL(/#arq$/);
   await expect(story).toHaveJSProperty('open', true);
   await expect(story).toBeInViewport();
   await page.reload();
@@ -181,7 +180,10 @@ test.describe('without JavaScript', () => {
   test('reads and expands stories and finds contact information', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    for (const id of ['rates', 'glia']) {
+    for (const id of ['trade-search', 'payments']) {
+      await expect(page.locator('#' + id + ' p').first()).toBeVisible();
+    }
+    for (const id of ['ubs', 'glia']) {
       const detail = page.locator('#' + id);
       await expect(detail.locator('p').first()).toBeHidden();
       await detail.locator('summary').click();

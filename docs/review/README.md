@@ -6,12 +6,12 @@ The release candidate runs locally on the `design/2027` branch. The tests below 
 
 | Check | Evidence |
 | --- | --- |
-| TypeScript, Vite and ESLint | `npm run build` and `npm run lint` exited successfully. The main JS bundle was 3.15 kB gzip and the optional portrait module 1.30 kB gzip. |
-| Playwright | 69 passed, 23 per engine on Chromium 161, Firefox 162 and WebKit 27.2. [Site tests](../../e2e/site.spec.ts) and [interaction tests](../../e2e/experience.spec.ts) |
-| e2e.com | [Two visitor journeys](../../tests/visitor.e2e.ts) passed on the web engine's own Chromium. Tested the ARQ link and funds arriving before final approval. No paid model calls. |
-| Visual comparison | Nine passing [scenarios](../../e2e/visual.spec.ts) covering 23 screenshots. Baselines captured from the redesign and compared on a repeat run. |
-| Cloudflare | Wrangler 4.177.0 packaged the final distribution with no bindings and exited on `--dry-run`. The local Worker returned HTTP 200 on the root, share image, robots and sitemap, 301 for two old assets, and the custom 404 for a missing URL. A fingerprinted script had the expected one-year immutable cache. |
-| Manual checks | Checked the public GitHub destination in Chromium, identity and contact URLs against the original site, direct fragments, pointer trails, disclosure, keyboard traversal, mobile menu and approval states. After a pointer sweep the trail canvas returned to zero illuminated pixels within one second. |
+| TypeScript, Vite and ESLint | `npm run build` and `npm run lint` exited successfully. The main JS bundle was 3.09 kB gzip and the optional portrait module 1.30 kB gzip. |
+| Playwright | 87 passed, 29 per engine on Chromium 161, Firefox 162 and WebKit 27.2. [Site tests](../../e2e/site.spec.ts) and [interaction tests](../../e2e/experience.spec.ts) |
+| e2e.com | [Two visitor journeys](../../tests/visitor.e2e.ts) passed on the web engine's own Chromium. Tested the ARQ role link and direct access to both case studies. No paid model calls. |
+| Visual comparison | Nine passing [scenarios](../../e2e/visual.spec.ts) covering 24 screenshots. Baselines captured from the redesign and compared on a repeat run. |
+| Cloudflare | Wrangler 4.177.0 packaged the final distribution with no bindings and exited on `--dry-run`. In the earlier routing check the local Worker returned HTTP 200 on the root, share image, robots and sitemap, 301 for two old assets, and the custom 404 for a missing URL. A fingerprinted script had the expected one-year immutable cache. |
+| Manual checks | Checked the public GitHub destination in Chromium, identity and contact URLs against the original site, direct fragments, pointer trails, disclosure, keyboard traversal, mobile menu and reading position across edition changes. After a pointer sweep the trail canvas returned to zero illuminated pixels within one second. |
 
 ## Performance
 
@@ -19,21 +19,23 @@ The release candidate runs locally on the `design/2027` branch. The tests below 
 
 | Mode | Transfer / cap | FCP | LCP | CLS | First menu input duration |
 | --- | --- | --- | --- | --- | --- |
-| Enhanced mobile | 160.7 / 200 KiB | 448 ms | 1,336 ms | 0.00082 | 16 ms |
-| Lo-Fi mobile | 16.6 / 45 KiB | 460 ms | 460 ms | 0 | 16 ms |
-| Enhanced desktop, 1440×900 | 299.5 / 370 KiB | — | — | — | — |
+| Enhanced mobile | 159.2 / 200 KiB | 440 ms | 1,324 ms | 0.00116 | 16 ms |
+| Lo-Fi mobile | 15.2 / 45 KiB | 440 ms | 448 ms | 0 | 16 ms |
+| Enhanced desktop, 1440×900 | 298.0 / 370 KiB | — | — | — | — |
 
-The desktop sample was an unthrottled cold visit to the final Rex preview, 306,699 encoded bytes across eight requests. The Lo-Fi browser test also checks that no web font or portrait bitmap loads on a cold manual visit.
+The desktop sample was an unthrottled cold visit to the final Rex preview, 305,174 encoded bytes across eight requests. The Lo-Fi browser test also checks that no web font or portrait bitmap loads on a cold manual visit.
 
-The first Enhanced mobile run had a CLS of 0.123. Two late changes moved the introduction. Reserving the control row and sizing the introduction independently of the fallback font reduced it below 0.001. Deferred canvas work, bounded pointer trails, the smaller mobile image and static reading mode limit ongoing rendering cost.
+The first Enhanced mobile run had a CLS of 0.123. Two late changes moved the introduction. Reserving the control row and sizing the introduction independently of the fallback font reduced it to about 0.001. Deferred canvas work, bounded pointer trails, the smaller mobile image and static reading mode limit ongoing rendering cost.
 
 The [Core Web Vitals](https://web.dev/articles/vitals) targets are LCP at most 2.5 seconds, CLS at most 0.10 and INP at most 200 ms at the field 75th percentile. The lab test measures one input event. Field INP, performance on physical phones, sustained heat and battery impact remain unmeasured.
 
 ## Accessibility and visual review
 
-Axe ran in each engine with every story expanded in both modes. The selected WCAG A and AA rules through 2.2 reported zero violations after fixing the audio label. Independent keyboard checks at widths 320, 390 and 1280 found no obscured focused elements. Tests cover keyboard disclosure, touch, history, retained controls, denied storage, reduced motion, unavailable graphics, network-delayed rendering code and script-free access. Audio tests observe a real nonzero synthesized buffer when enabled and check that disabled interaction produces no additional buffer.
+Axe ran in each engine with every story expanded in both modes. The selected WCAG A and AA rules through 2.2 reported zero violations after fixing the audio label. Independent keyboard checks at widths 320, 390 and 1280 found no obscured focused elements. Tests cover keyboard disclosure, touch, history, retained controls, denied storage, reduced motion, unavailable graphics, network-delayed rendering code and script-free access. Audio tests observed a nonzero synthesized buffer scheduled on activation and no extra buffer while muted. In headless Firefox the audio context remained suspended during an output probe. A separate test checks that stale clicks disconnect when audio is unavailable. The tests do not establish audible playback.
 
-The independent design review led to wider letter spacing, more space above the cap, shorter chapter insets, an expanded first story and interactive diagrams. The independent engineering review found and verified reproduction steps for two fixes. The reading position could jump at the end of the document and a late portrait import could break Remix. Both cases now have regression tests.
+The editorial review focused the profile on hands-on technical leadership. Both featured projects are visible without interaction at 1280×800. The UBS case explains how incoming changes match active searches. The ARQ case shows how a shared interface helped the team extend treasury payments. Both editions omit the earlier diagrams and standalone collaboration examples.
+
+Independent checks caught a delayed portrait import, incorrect history restoration, a landscape header overlap and lost reading position at the end of the shorter edition. Regression tests cover each. After the fixes a separate browser pass checked 11 bookmarks and nine reading positions in each of three engines at six sizes, from 320×568 to 1440×1080. All 198 bookmark and 162 reading-position round trips passed. The full suite above ran again after final copy edits.
 
 This is an automated and manual accessibility review against [WCAG 2.2](https://www.w3.org/TR/WCAG22/). A screen-reader walkthrough with VoiceOver or NVDA, physical touchscreen testing and subjective listening on varied speakers remain outside the evidence. WebKit here is the Playwright engine. LinkedIn and X destinations match the public site, but login-dependent profile content and external uptime were not verified. No email was sent.
 
@@ -47,7 +49,7 @@ This is an automated and manual accessibility review against [WCAG 2.2](https://
 
 [About](screens/about.png) · [Expanded roles](screens/roles.png) · [Skills](screens/skills.png)
 
-[Two approvals, no funds](screens/payment.png) · [Rate source after switch](screens/rates.png) · [ECC design evidence](evidence.json)
+[Selected work](screens/work.png) · [UBS search on mobile](screens/trade-search.png) · [Lo-Fi work](screens/work-lofi.png) · [ECC design evidence](evidence.json)
 
 ### Portrait review
 

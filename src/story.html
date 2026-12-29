@@ -4,9 +4,9 @@
     <h2>About me</h2>
   </div>
   <div class="prose">
-    <p class="lead">I’ve been building software since 2007. I care as much about how a system evolves in production as I do about how it works on day one.</p>
-    <p>My work spans real-time analytics at <a href="#base-crm">Base</a>, data infrastructure at <a href="#glia">Glia</a> and a decade building foreign exchange platforms for <a href="#ubs">UBS</a>.</p>
-    <p>At ARQ, a fast-moving fintech, I’m responsible for the architecture and reliability of our <a href="#payments">treasury payment service</a>. I also work on FX pricing, reconciliation and <a href="https://reserves.bridge.xyz/usds_arq">ARQ USDs</a>, the company’s digital dollar.</p>
+    <p class="lead">I’ve been building software since 2007. I do my best work when I can lead the design and write the code.</p>
+    <p>I spent a decade building foreign exchange platforms for UBS. I worked on pricing and order execution, then served as technical lead for <a href="#trade-search">live trade search on Neo FX</a>.</p>
+    <p>At ARQ, a fast‑moving fintech, I’m responsible for the architecture and reliability of our <a href="#payments">treasury payment service</a>. My work also covers FX pricing, reconciliation and <a href="https://reserves.bridge.xyz/usds_arq">ARQ USDs</a>, the company’s digital dollar.</p>
   </div>
 </section>
 
@@ -15,72 +15,19 @@
     <span class="eyebrow">02 / Work</span>
     <h2>Selected work</h2>
   </div>
-  <div class="records">
-    <details id="payments" open>
-      <summary>
-        <span class="meta">ARQ · 2025–present</span>
-        <span class="record-name">Unifying treasury payouts behind one API</span>
-        <span class="plus" aria-hidden="true"></span>
-      </summary>
-      <div class="prose">
-        <p>ARQ uses the same API to send payouts through banks, exchanges and custodians. I built 11 of the 18 integrations. My teammates built the rest.</p>
-        <p>What happens when two people approve a payment before the money arrives? I built a balance check that holds the payout until the funds are there.</p>
-        <fieldset class="example js">
-          <legend>Try the balance check</legend>
-          <p>In this example, the destination and amount have already passed their checks. Change the order of the remaining steps.</p>
-          <div class="conditions">
-            <label><input type="checkbox"> First approval</label>
-            <label><input type="checkbox"> Second approval</label>
-            <label><input type="checkbox"> Funds received</label>
-          </div>
-          <svg class="gate" role="img" aria-label="Three conditions control payout" viewBox="0 0 600 60" preserveAspectRatio="none">
-            <path d="M100 1v6c0 26 200 7 200 40"/>
-            <path d="M300 1v46"/>
-            <path d="M500 1v6c0 26-200 7-200 40"/>
-            <path d="M300 47v12"/>
-          </svg>
-          <output aria-live="polite">0/2 approvals</output>
-        </fieldset>
-      </div>
-    </details>
-    <details id="rates">
-      <summary>
-        <span class="meta">ARQ · 2026</span>
-        <span class="record-name">Switching rate feeds without a restart</span>
-        <span class="plus" aria-hidden="true"></span>
-      </summary>
-      <div class="prose">
-        <p>ARQ’s retail and business products needed a common source of exchange rates. How could I check the new service against live prices before anyone had to rely on it?</p>
-        <p>I ran it alongside the old system and compared their output while the old one still served customers. At a time I’d set in advance, pricing switched to the new source. Both products now read from the same service.</p>
-        <fieldset class="example feeds js">
-          <legend>Follow a price request</legend>
-          <div class="switch">
-            <button aria-pressed="true">Before switch</button>
-            <button aria-pressed="false">After switch</button>
-          </div>
-          <div class="route" aria-hidden="true">
-            <span>Original</span><span>New</span>
-            <svg viewBox="0 0 300 80" preserveAspectRatio="none">
-              <path d="M0 20h70c65 0 70 20 130 20h100"/>
-              <path d="M0 60h70c65 0 70-20 130-20h100"/>
-            </svg>
-            <span>Pricing</span>
-          </div>
-          <output aria-live="polite">Original feed serves prices. The new feed runs in parallel for comparison.</output>
-        </fieldset>
-      </div>
-    </details>
-    <details id="streams">
-      <summary>
-        <span class="meta">Luxoft for UBS · 2011–2016</span>
-        <span class="record-name">Stopping price streams when traders disconnect</span>
-        <span class="plus" aria-hidden="true"></span>
-      </summary>
-      <div class="prose">
-        <p>A trading application can ask for a stream of prices and later ask it to stop. If the connection breaks, that second message never arrives. The pricing system can keep sending updates to nobody.</p>
-        <p>I built a leasing mechanism for UBS’s foreign exchange platform. It detected a lost connection and cancelled the subscription at the source.</p>
-      </div>
-    </details>
+  <div class="prose">
+    <article id="trade-search">
+      <span class="meta">UBS Neo FX · Technical lead</span>
+      <h3>Streaming search for trades and orders</h3>
+      <p>I designed the backend for the Neo FX trade blotter and built its real-time data pipelines. Traders could search their history and follow live activity in the same view.</p>
+      <p>After the first results came back, the search ran in reverse. We matched each incoming trade or order update against active queries and streamed the changes to the traders following them.</p>
+    </article>
+    <article id="payments">
+      <span class="meta">ARQ · Finance Platform</span>
+      <h3>One API for treasury payouts</h3>
+      <p>A bank transfer and a crypto payout follow the same approval rules at ARQ. I designed and built the treasury service that handles both.</p>
+      <p>I defined a common interface for banks, exchanges and custodians. My teammates and I used it to add new payment routes behind a single API.</p>
+    </article>
   </div>
 </section>
 
@@ -92,14 +39,14 @@
   </div>
   <div class="records" id="roles">
     <details id="arq">
-      <summary>
+      <summary id="rates">
         <span class="meta">2024–present</span>
         <span class="record-name">ARQ <small>Senior Backend Engineer</small></span>
         <span class="plus" aria-hidden="true"></span>
       </summary>
       <div class="prose">
-        <p>I build and maintain the systems ARQ uses for treasury payouts and exchange rates. I also built the payment integration for USDs, ARQ’s stablecoin, and helped move all US dollar payouts to it.</p>
-        <p>For the general ledger, I wrote the first production service that turns transactions into accounting events. I loaded the transaction history while new payments kept coming in.</p>
+        <p>I built the payment integration for ARQ USDs and worked with the Finance Platform team to move all US dollar payouts to it.</p>
+        <p>Beyond <a href="#payments">treasury payments</a>, I built the shared exchange rate service for retail and business customers. I also implemented the first version of the service that translates transactions into accounting events for the general ledger.</p>
       </div>
     </details>
     <details id="glia">
@@ -109,7 +56,7 @@
         <span class="plus" aria-hidden="true"></span>
       </summary>
       <div class="prose">
-        <p>I introduced Kafka Connect to bring events into the data warehouse and rewrote the SQL models behind reports to use those pipelines. I also gave teams a common way to fill gaps in historical data across services.</p>
+        <p>I worked on data pipelines and reporting infrastructure.</p>
       </div>
     </details>
     <details id="ubs">
@@ -119,7 +66,8 @@
         <span class="plus" aria-hidden="true"></span>
       </summary>
       <div class="prose">
-        <p>I returned to the Neo FX trading platform, this time at the bank in Kraków. As technical lead for the HTML5 Blotter, I designed the backend and built the pipelines that streamed search results directly from the bank’s records.</p>
+        <p>I was technical lead for the new trade blotter on UBS Neo FX. I designed the backend for <a href="#trade-search">streaming search</a> and simplified deployment.</p>
+        <p>Kafka carried trade and order updates from the bank’s systems of record. Elasticsearch matched those updates against active queries, and WebSockets delivered the changes to traders.</p>
       </div>
     </details>
     <details id="base-crm">
@@ -129,17 +77,17 @@
         <span class="plus" aria-hidden="true"></span>
       </summary>
       <div class="prose">
-        <p>I used Kafka and Flink to power real-time reports for one of Base’s largest customers. I also worked on capturing changes in the underlying databases.</p>
+        <p>I built real-time reporting pipelines with Kafka and Flink and worked on the platform’s change data capture service.</p>
       </div>
     </details>
     <details id="luxoft">
-      <summary>
+      <summary id="streams">
         <span class="meta">2011–2016</span>
         <span class="record-name">Luxoft <small>Senior Software Engineer</small></span>
         <span class="plus" aria-hidden="true"></span>
       </summary>
       <div class="prose">
-        <p>I worked on UBS FX Trader+ and its successor, Neo FX. One of the controls I built was a “panic button” that let traders update a whole range of orders across two order books at once.</p>
+        <p>I worked on pricing and execution for UBS FX Trader+ and its successor, Neo FX. I built a leasing mechanism that stopped price streams when a trading client lost its connection.</p>
       </div>
     </details>
     <details id="infopulse">
@@ -149,7 +97,7 @@
         <span class="plus" aria-hidden="true"></span>
       </summary>
       <div class="prose">
-        <p>I built web services for a mobile payment product from EDB Business Partner, a Nordic IT group.</p>
+        <p>I built the web services behind a mobile payment product for EDB Business Partner.</p>
       </div>
     </details>
     <details id="golden-telecom">
@@ -168,34 +116,22 @@
 <section id="skills" class="chapter">
   <div class="chapter-title">
     <span class="eyebrow">04 / Skills</span>
-    <h2>How I work</h2>
+    <h2>Expertise</h2>
   </div>
-  <div class="prose">
-    <h3>Working with people</h3>
-    <dl class="stack">
-      <dt>Technical leadership</dt>
-      <dd>As technical lead for the <a href="#ubs">UBS Neo FX</a> trade blotter, I designed the backend for live trade searches.</dd>
-      <dt>Collaboration</dt>
-      <dd>At ARQ, I worked with the <a href="#arq">platform team</a> to plan the migration of five finance services to a new Kubernetes cluster.</dd>
-      <dt>Peer review</dt>
-      <dd>At <a href="#glia">Glia</a>, I helped design, review and build the event-driven workflows behind the platform’s interaction model.</dd>
-    </dl>
-    <h3>Engineering</h3>
-    <dl class="stack">
-      <dt>Languages</dt>
-      <dd>Java, Kotlin and a little Python</dd>
-      <dt>Systems</dt>
-      <dd>Distributed systems, concurrency, event streaming</dd>
-      <dt>Backend</dt>
-      <dd>Spring Boot, jOOQ</dd>
-      <dt>Data</dt>
-      <dd>PostgreSQL, Kafka, Elasticsearch</dd>
-      <dt>Infrastructure</dt>
-      <dd>AWS, Kubernetes, Docker</dd>
-      <dt>AI-assisted coding</dt>
-      <dd>Claude Code with my own setup built on Superpowers</dd>
-      <dt>Education</dt>
-      <dd>Master’s in applied mathematics</dd>
-    </dl>
-  </div>
+  <dl class="stack">
+    <dt>Engineering</dt>
+    <dd>Distributed systems, event streaming, concurrency</dd>
+    <dt>Leadership</dt>
+    <dd>Technical direction, design and code reviews, cross-team planning</dd>
+    <dt>Languages</dt>
+    <dd>Java and Kotlin, with some Python</dd>
+    <dt>Backend</dt>
+    <dd>Spring Boot, jOOQ, PostgreSQL, Kafka, Elasticsearch</dd>
+    <dt>Infrastructure</dt>
+    <dd>AWS, Kubernetes, Docker</dd>
+    <dt>Tooling</dt>
+    <dd>Testcontainers, GitLab CI, Claude Code</dd>
+    <dt>Education</dt>
+    <dd>Master’s in applied mathematics</dd>
+  </dl>
 </section>
