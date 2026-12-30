@@ -1,11 +1,12 @@
 import { mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { defineConfig } from '@playwright/test';
 
 const baseURL = 'http://127.0.0.1:4174';
 
-// macOS 27 can deny access to the default Firefox app-data directory.
-const scratch = resolve('node_modules/.cache/firefox-home');
+// macOS can protect folders created in Firefox's test home from npm ci cleanup.
+const scratch = resolve(tmpdir(), 'dkoderinc-website-firefox');
 if (process.platform === 'darwin') mkdirSync(scratch, { recursive: true });
 
 export default defineConfig({
