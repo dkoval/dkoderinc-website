@@ -92,3 +92,7 @@ The portal and mobile payments API at Infopulse were separate projects. Project 
 
 - [x] Reorder both sequences to 2 → 3 → 1. Keep the two editions at the same position and preserve the original artwork. Check the opening frame, progress marks, keyboard and touch wraparound. Prevent the static print from flashing during startup and retain it if rendering fails.
 - [x] Account for late font loading when restoring bookmarks. Twelve fresh Firefox sessions retained Contact across mode switches. All 87 browser tests, 28 screenshots and two visitor journeys passed. Record the separate canvas timings in the review report.
+
+## Opening line · 30 December 2026
+
+- [x] Compare five lines in both editions. Choose “Software is my craft” to introduce Dmytro’s approach to engineering. The next sentence describes what he builds. Keep the current position in Experience, search metadata and the share card.
