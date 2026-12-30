@@ -67,3 +67,7 @@ The two articles replace the earlier interactive cases. The former rate and pric
 - [x] Review the expanded timeline in both editions, check the copy against the sources, verify the production build and update the preview.
 
 The portal and mobile payments API at Infopulse were separate projects. Project leadership applies to the portal. The Luxoft bookmark now checks the price subscription paragraph specifically. The expanded timeline fit at 320, 390, 768 and 1440 pixels in both editions. All 87 browser tests, 24 screenshot comparisons and two visitor journeys passed.
+
+## ARQ team clarification · 30 December 2026
+
+- [x] Use Dmytro’s correction as the source for the team name, Finance. Update About, Selected Work and Experience together. Describe treasury, invoice payment automation, the ledger and reconciliation as team responsibilities. Credit Dmytro for the USDs integration and his contributions to exchange rates and accounting, and credit the payout migration to the team.
