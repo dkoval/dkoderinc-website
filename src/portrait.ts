@@ -50,21 +50,23 @@ export function mount(ready: (draw?: DrawPortrait) => void) {
   source.src = getComputedStyle(print).backgroundImage.slice(5, -2);
 }
 
-// Positions in the 180-column print, including the tilt of each eyelid.
+// The two eye openings in the reference photo have different widths and tilts.
+// Each hand-set row follows the 180-column print. The * catches the light.
 const eyes = [
-  { x: 73.75, y: 58, slope: 0.04 },
-  { x: 99.5, y: 62, slope: 0.14 },
+  { x: 73.75, y: 58, slope: 0.04, row: 'o+xokx*:xok+' },
+  { x: 99.5, y: 62, slope: 0.14, row: 'oxook*.+xoxx' },
 ];
+const eyeBand = { left: 60, top: 50, width: 54, height: 20 };
 const cell = 8;
 const printSide = 180 * cell;
 
 // The eyelid, pupil and reflection can all land in one character. Reuse
 // the sampler to keep just this strip of the print at full resolution.
 function sampleEyes(image: HTMLImageElement, grid: CanvasRenderingContext2D) {
-  const left = 60 * cell;
-  const top = 50 * cell;
-  const width = 54 * cell;
-  const height = 20 * cell;
+  const left = eyeBand.left * cell;
+  const top = eyeBand.top * cell;
+  const width = eyeBand.width * cell;
+  const height = eyeBand.height * cell;
   const strip = grid.canvas;
   strip.width = width;
   strip.height = height;
@@ -128,11 +130,58 @@ function printSize() {
   return portrait.offsetWidth * devicePixelRatio < 540 ? 360 : printSide;
 }
 
+// Subdue the bright halftone dots beneath the text so they don't read as
+// extra reflections beside the asterisks.
+function shadeIrises(ctx: CanvasRenderingContext2D) {
+  const radius = 2.4 * cell;
+  for (const eye of eyes) {
+    const x = Math.round(eye.x) * cell;
+    const y = eye.y * cell;
+    const shade = ctx.createRadialGradient(x, y, 5, x, y, radius);
+    shade.addColorStop(0, '#10241a');
+    shade.addColorStop(1, '#10241a00');
+    ctx.fillStyle = shade;
+    ctx.globalAlpha = 0.76;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+}
+
+const chars = '.:=+xok0%W#@';
+
+function drawGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, value: number) {
+  const tone = Math.min(1, value ** 0.62 * 1.09);
+  let glyph = chars[Math.round(tone * (chars.length - 1))];
+  let alpha = tone * 0.93;
+  let baseline = y * cell + 13;
+
+  const { left, top, width, height } = eyeBand;
+  if (y >= top && y < top + height && x >= left && x < left + width) {
+    // The pupils fall between double rows. Ease the type onto each
+    // lid and back to the regular baseline towards the cheek.
+    const eye = eyes[x < left + width / 2 ? 0 : 1];
+    const column = x - Math.round(eye.x);
+    const dx = column + 0.5;
+    const dy = y + 1 - eye.y;
+    const weight = Math.max(0, 1 - (dx / 11) ** 2 - (dy / 7) ** 2);
+    baseline -= cell * weight * (0.55 - 0.6 * dx * eye.slope);
+
+    if (y <= eye.y && eye.y < y + 2) {
+      const mark = eye.row[column + Math.floor(eye.row.length / 2)];
+      if (mark) {
+        glyph = mark;
+        const density = chars.indexOf(mark) / (chars.length - 1);
+        alpha = mark === '*' ? 0.62 : alpha * 0.35 + density * 0.65;
+      }
+    }
+  }
+  ctx.globalAlpha = alpha;
+  ctx.fillText(glyph, x * cell, baseline, cell);
+}
+
 function makeRenderer(image: HTMLImageElement) {
   const { tones, detail } = samplePrint(image);
   const output = render.getContext('2d')!;
   let buffer: CanvasRenderingContext2D | null = null;
-  const chars = '.:=+xok0%W#@';
   return (mode: RenderStyle) => {
     const size = printSize();
     if (size === 360) buffer ??= document.createElement('canvas').getContext('2d');
@@ -145,23 +194,22 @@ function makeRenderer(image: HTMLImageElement) {
     }
     ctx.clearRect(0, 0, printSide, printSide);
     ctx.font = 'bold 15px monospace';
-    ctx.fillStyle = mode === 'ASCII' ? ink : '#abffda';
-    // Let fine contours show through the spaces between characters.
+    // Keep the eyelids behind the type so the face shares one character grid.
     if (mode === 'ASCII') {
       ctx.globalAlpha = 0.61;
       ctx.drawImage(image, 0, 0, printSide, printSide);
+      ctx.globalAlpha = 0.72;
+      ctx.drawImage(detail.strip, detail.left, detail.top);
+      shadeIrises(ctx);
     }
+    ctx.fillStyle = mode === 'ASCII' ? ink : '#abffda';
     const rows = mode === 'ASCII' || size === 360 ? 2 : 1;
     for (let y = 0; y < 180; y += rows) {
       for (let x = 0; x < 180; x++) {
         const i = y * 180 + x;
         const value = rows === 2 ? (tones[i] + tones[i + 180]) / 2 : tones[i];
         if (mode === 'ASCII') {
-          if (value < 0.018) continue;
-          const tone = Math.min(1, value ** 0.62 * 1.09);
-          ctx.globalAlpha = tone * 0.93;
-          const glyph = chars[Math.round(tone * (chars.length - 1))];
-          ctx.fillText(glyph, x * cell, y * cell + 13, cell);
+          if (value >= 0.018) drawGlyph(ctx, x, y, value);
         } else {
           if (value < 0.025) continue;
           // Pair rows on small displays to keep the gaps between lines.
@@ -172,10 +220,10 @@ function makeRenderer(image: HTMLImageElement) {
         }
       }
     }
-    // The coarser double rows need more of the original detail.
-    ctx.globalAlpha = rows === 2 ? 0.68 : 0.32;
-    ctx.drawImage(detail.strip, detail.left, detail.top);
     if (mode === 'Scanlines') {
+      // The coarser double rows need more of the original detail.
+      ctx.globalAlpha = rows === 2 ? 0.68 : 0.32;
+      ctx.drawImage(detail.strip, detail.left, detail.top);
       // Tint the strokes without filling in the gaps between scanlines.
       ctx.globalCompositeOperation = 'source-atop';
       ctx.globalAlpha = 0.28;
