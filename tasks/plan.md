@@ -81,3 +81,7 @@ The portal and mobile payments API at Infopulse were separate projects. Project 
 ## Contact · 30 December 2026
 
 - [x] Match the introduction’s Email label and retain the same mail link. Put the channel icons at the right edge in Enhanced so the X logo and label sit apart. Show the outgoing arrow on hover and keyboard focus. Keep the arrows in Lo-Fi. Check both modes at 320, 390, 768 and 1440 pixels.
+
+## Expertise · 30 December 2026
+
+- [x] Remove GitLab CI. Replace Tooling with Testing and AI coding tools. Pair Testcontainers with WireMock from the supporting CV materials. Include Codex alongside Claude Code and name skills, subagents and MCP integrations. Check both modes at seven sizes from 320 to 1440 pixels. Tighten the mobile spacing so the Skills bookmark shows all eight rows at 390 × 844.

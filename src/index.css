@@ -917,8 +917,8 @@ footer svg {
     grid-template-columns: 1fr;
     gap: 4px;
   }
-  dd:not(:last-child) {
-    margin-bottom: 14px;
+  .stack dd:not(:last-child) {
+    margin-bottom: 10px;
   }
   .links a {
     font-size: clamp(20px, 5.3vw, 24px);
