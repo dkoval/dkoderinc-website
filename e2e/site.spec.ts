@@ -51,7 +51,11 @@ test('opens with a profile that links to the two featured projects', async ({ pa
     .toHaveAttribute('href', 'https://reserves.bridge.xyz/usds_arq');
   expect((await page.locator('main').textContent())!.match(/Glia/g)).toHaveLength(1);
   await expect(page.locator('#glia summary')).toContainText('Glia');
-  for (const id of ['trade-search', 'payments']) {
+  const projectIds = await page.locator('#work article').evaluateAll((items) => items.map((el) => el.id));
+  const aboutLinks = page.locator('#about a[href^="#"]');
+  expect(await aboutLinks.evaluateAll((items) => items.map((el) => el.getAttribute('href'))))
+    .toEqual(projectIds.map((id) => '#' + id));
+  for (const id of projectIds) {
     await page.locator(`#about a[href="#${id}"]`).click();
     await expect(page.locator('#' + id + ' h3')).toBeInViewport();
     await page.goBack();

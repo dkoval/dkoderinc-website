@@ -72,3 +72,4 @@ The portal and mobile payments API at Infopulse were separate projects. Project 
 
 - [x] Use Dmytro’s correction as the source for the team name, Finance. Update About, Selected Work and Experience together. Describe treasury, invoice payment automation, the ledger and reconciliation as team responsibilities. Credit Dmytro for the USDs integration and his contributions to exchange rates and accounting, and credit the payout migration to the team.
 - [x] Match Selected Work to the timeline’s newest-first order. Show ARQ before UBS Neo FX in both editions and preserve both project bookmarks.
+- [x] Use that same order in About. Keep the personal introduction, follow it with current responsibility at ARQ, then move from technical leadership on Neo FX to earlier pricing and execution work. Check that the project links follow the order of Selected Work.
