@@ -2,7 +2,7 @@
 
 Dmytro Koval’s site pairs an interactive code portrait with a compact UNIX manual. Both editions use one HTML document. Read about streaming search at `/#trade-search` and treasury infrastructure at `/#payments`. Explore career history at `/#journey` and expertise at `/#skills`.
 
-[Design and engineering](docs/adr/0001-static-portfolio.md) · [Test report and screenshots](docs/review/README.md)
+[Design and engineering](docs/adr/0001-static-portfolio.md) · [Test report](docs/review/README.md)
 
 ## Local development
 
@@ -58,16 +58,16 @@ With the production preview running on port 4173, use `npm run profile` in anoth
 
 ### Visual checks
 
-`npm run test:visual` compares the four [shared homepage references](docs/review/README.md#shared-screenshots) in the pinned Playwright Chromium on macOS. It also checks the other layouts, portrait remixes and reading paths, saving 24 screenshots for inspection in `test-results/`. Review them before the next Playwright run clears that directory. Font rendering varies across operating systems.
+`npm run test:visual` runs nine Chromium scenarios and captures 28 views in `test-results/` for review. It checks layout and interaction on a fresh checkout without requiring reference images. Review the captures before the next Playwright run clears that directory.
 
-For pixel comparisons of all 28 views, create the extra references from a known good checkout **before editing**. Git ignores `docs/review/screens/local/`.
+For pixel comparisons, create local references from a known good checkout **before editing**. Git ignores `.visual-baselines/` and `test-results/`. Use the same operating system and Playwright browser version for both runs because font rendering varies.
 
 ```sh
 FULL_VISUAL=1 npm run test:visual -- --update-snapshots=missing
 FULL_VISUAL=1 npm run test:visual
 ```
 
-Run the second command again after editing. Inspect actual and diff images in `test-results/` before accepting changes. Use `npm run test:visual -- --update-snapshots` for intentional changes to the four shared images. Add `FULL_VISUAL=1` to refresh local references too. Review the changes and rerun the comparison.
+After editing, repeat the second command to compare all 28 views. Inspect actual and diff images in `test-results/`. For intentional changes, refresh the local references with `FULL_VISUAL=1 npm run test:visual -- --update-snapshots` and rerun the comparison.
 
 ## Cloudflare Workers
 

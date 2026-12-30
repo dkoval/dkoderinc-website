@@ -12,9 +12,9 @@
     "permission": {"status":"pass","evidence":"Simulated denied localStorage. Both mode controls continued to work in memory."}
   },
   "renderedEvidence": [
-    {"viewport":"390x844","artifact":"screens/Enhanced-390.png","observation":"The name fits on a single line, with clear breathing room around the role and controls."},
-    {"viewport":"390x844","artifact":"screens/Lo-Fi-390.png","observation":"The binary portrait sits above the introduction. Both main links and the remix control fit above About me."},
-    {"viewport":"1440x900","artifact":"screens/Enhanced-1440.png","observation":"Two-line name balances the cap portrait. Detail in the raster is concentrated away from the copy."},
-    {"viewport":"1440x900","artifact":"screens/Lo-Fi-1440.png","observation":"The binary portrait sits beside the introduction. The complete About me section fits below the two columns."}
+    {"viewport":"390x844","mode":"Enhanced","observation":"The name fits on a single line, with clear breathing room around the role and controls."},
+    {"viewport":"390x844","mode":"Lo-Fi","observation":"The binary portrait sits above the introduction. Both main links and the remix control fit above About me."},
+    {"viewport":"1440x900","mode":"Enhanced","observation":"Two-line name balances the cap portrait. Detail in the raster is concentrated away from the copy."},
+    {"viewport":"1440x900","mode":"Lo-Fi","observation":"The binary portrait sits beside the introduction. The complete About me section fits below the two columns."}
   ]
 }

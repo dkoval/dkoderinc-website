@@ -10,7 +10,7 @@ if (process.platform === 'darwin') mkdirSync(scratch, { recursive: true });
 
 export default defineConfig({
   testDir: './e2e',
-  snapshotPathTemplate: 'docs/review/screens/{arg}{ext}',
+  snapshotPathTemplate: '.visual-baselines/{arg}{ext}',
   testIgnore: process.env.VISUAL ? [] : ['**/visual.spec.ts'],
   workers: 3,
   use: { baseURL, trace: 'retain-on-failure' },

@@ -5,7 +5,7 @@ test.use({ reducedMotion: 'reduce', timezoneId: 'Europe/Warsaw' });
 // Keep review captures separate from the references used for local comparisons.
 async function review(target: Page | Locator, file: string, maxDiffPixelRatio = 0) {
   if (process.env.FULL_VISUAL === '1') {
-    await expect(target).toHaveScreenshot(['local', file], { maxDiffPixelRatio });
+    await expect(target).toHaveScreenshot(file, { animations: 'disabled', maxDiffPixelRatio });
   } else {
     await target.screenshot({ path: test.info().outputPath(file), animations: 'disabled' });
   }
@@ -30,12 +30,7 @@ for (const [width, height] of [
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator('h1')).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      const file = `${name}-${width}.png`;
-      if (width === 390 || width === 1440) {
-        await expect(page).toHaveScreenshot(file, { animations: 'disabled', maxDiffPixelRatio: 0.001 });
-      } else {
-        await review(page, file, 0.001);
-      }
+      await review(page, `${name}-${width}.png`, 0.001);
     }
   });
 }
