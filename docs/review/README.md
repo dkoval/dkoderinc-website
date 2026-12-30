@@ -6,8 +6,8 @@ The release candidate runs locally on the `design/2027` branch. The tests below 
 
 | Check | Evidence |
 | --- | --- |
-| TypeScript, Vite and ESLint | `npm run build` and `npm run lint` exited successfully. The main JS bundle was 3.15 kB gzip and the optional portrait module 1.33 kB gzip. |
-| Playwright | 87 passed, 29 per engine on Chromium 161, Firefox 162 and WebKit 27.2. [Site tests](../../e2e/site.spec.ts) and [interaction tests](../../e2e/experience.spec.ts) |
+| TypeScript, Vite and ESLint | `npm run build` and `npm run lint` exited successfully. The main JS bundle was 3.15 kB gzip and the optional portrait module 1.64 kB gzip. |
+| Playwright | 93 passed, 31 per engine on Chromium 161, Firefox 162 and WebKit 27.2. [Site tests](../../e2e/site.spec.ts) and [interaction tests](../../e2e/experience.spec.ts) |
 | e2e.com | [Two visitor journeys](../../tests/visitor.e2e.ts) passed on the web engine's own Chromium. Tested the ARQ role link and direct access to both case studies. No paid model calls. |
 | Visual comparison | Nine [scenarios](../../e2e/visual.spec.ts) cover four shared and 24 local references, including all six portrait styles at two sizes. |
 | Cloudflare | Wrangler 4.177.0 packaged the final distribution with no bindings and exited on `--dry-run`. In the earlier routing check the local Worker returned HTTP 200 on the root, share image, robots and sitemap, 301 for two old assets, and the custom 404 for a missing URL. A fingerprinted script had the expected one-year immutable cache. |
@@ -19,13 +19,13 @@ The release candidate runs locally on the `design/2027` branch. The tests below 
 
 | Mode | Transfer / cap | FCP | LCP | CLS | First menu input duration |
 | --- | --- | --- | --- | --- | --- |
-| Enhanced mobile | 160.0 / 200 KiB | 444 ms | 444 ms | 0.00116 | 16 ms |
-| Lo-Fi mobile | 15.9 / 45 KiB | 456 ms | 456 ms | 0 | 16 ms |
-| Enhanced desktop, 1440×900 | 298.8 / 370 KiB | — | — | — | — |
+| Enhanced mobile | 163.9 / 200 KiB | 444 ms | 444 ms | 0.00114 | 16 ms |
+| Lo-Fi mobile | 15.9 / 45 KiB | 448 ms | 456 ms | 0 | 16 ms |
+| Enhanced desktop, 1440×900 | 297.1 / 370 KiB | — | — | — | — |
 
-The Enhanced LCP occurred before the opening canvas was ready. In three separate cold loads under the same mobile conditions, the first animation frame with the ASCII canvas visible arrived at 1,394, 1,384 and 1,389 ms. No earlier frame showed the Matrix print.
+The Enhanced LCP occurred before the opening canvas was ready. In three separate cold loads under the same mobile conditions, the first animation frame with the ASCII canvas visible arrived at 1,408, 1,407 and 1,406 ms. No earlier frame showed the Matrix print.
 
-The desktop sample was an unthrottled cold visit to the local preview, 305,961 encoded bytes. The Lo-Fi browser test also checks that no web font or portrait bitmap loads on a cold manual visit.
+The desktop sample was an unthrottled cold visit to the local preview, 304,262 encoded bytes. The Lo-Fi browser test also checks that no web font or portrait bitmap loads on a cold manual visit.
 
 The first Enhanced mobile run had a CLS of 0.123. Two late changes moved the introduction. Reserving the control row and sizing the introduction independently of the fallback font reduced it to about 0.001. Deferred canvas work, bounded pointer trails, the smaller mobile image and static reading mode limit ongoing rendering cost.
 
@@ -52,6 +52,8 @@ The [visual checks](../../README.md#visual-checks) also capture small phones, la
 
 ### Portrait review
 
-The original third remix displaced bright scanlines across one another. Each line now stays in its own band. A second review caught speckling on Firefox and WebKit and the loss of midtones on small screens. All three engines were visually checked after the sampling change. The ASCII print uses a dim background behind the glyphs. The Lo-Fi prints are text only, with nine shades to retain the facial features when the alphabet changes. The screenshot tests catch future rendering changes. Personal likeness remains a judgment for Dmytro.
+The revised Matrix artwork follows the source photograph’s head tilt, eyes and smile. The collar and neck have continuous shading, and the shirt is plain. The ASCII and Scanlines prints use the same WebP. The Lo-Fi drawings use nine shades of text and require no image download.
+
+At 320px, reducing the full canvas directly produced bands across the face. The compact renderer now draws at 720px and filters to 360px. Chromium, Firefox and WebKit were checked at small sizes, in landscape and at desktop widths. Tests cover a failed WebP request and resizing while switching modes. Separate browser checks exercised the carousel without a resize observer or an extra drawing buffer.
 
 The 30 December update puts the most digital portrait first. Enhanced cycles through ASCII, Scanlines and Matrix. Lo-Fi cycles through Binary, Blocks and ASCII. The progress marks and screen reader announcement follow the same position across both editions.

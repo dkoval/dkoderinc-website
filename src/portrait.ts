@@ -34,11 +34,17 @@ export function mount(ready: (draw?: DrawPortrait) => void) {
       }
       current = mode;
     });
+    // Rotation or switching editions can expose the same print at a new size.
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(() => {
+        if (!current || current === 'Matrix' || !portrait.offsetWidth) return;
+        if (render.width !== printSize()) draw(current);
+      }).observe(portrait);
+    }
     addRain();
   };
   source.onerror = () => {
     print.style.backgroundImage = 'url(/images/headshot-560.webp)';
-    print.classList.add('fallback');
     ready();
   };
   source.src = getComputedStyle(print).backgroundImage.slice(5, -2);
@@ -59,44 +65,77 @@ function samplePrint(image: HTMLImageElement) {
       tones[(y >> 2) * 180 + (x >> 2)] += green / (16 * 255);
     }
   }
+  // Lift the shadows under the tilted brim. At glyph scale the dark
+  // eyelids otherwise merge with the pupils and the cap's shadow.
+  for (const [cx, cy] of [[73, 57], [99, 61]]) {
+    for (let y = -8; y <= 8; y++) {
+      for (let x = -13; x <= 13; x++) {
+        const weight = Math.max(0, 1 - (x / 13) ** 2 - (y / 8) ** 2);
+        const i = (cy + y) * 180 + cx + x;
+        tones[i] += 1.55 * weight * tones[i] * (1 - tones[i]);
+      }
+    }
+    tones[cy * 180 + cx] = 0.54; // Preserve the catchlight.
+  }
   return tones;
+}
+
+// Below three device pixels per line, filter the grid before the browser
+// scales it. Otherwise the gaps interfere and form bands across the face.
+function printSize() {
+  return portrait.offsetWidth * devicePixelRatio < 540 ? 360 : 1440;
 }
 
 function makeRenderer(image: HTMLImageElement) {
   const tones = samplePrint(image);
-  render.width = render.height = 1440;
-  const ctx = render.getContext('2d')!;
-  ctx.font = 'bold 15px monospace';
+  const output = render.getContext('2d')!;
+  let buffer: CanvasRenderingContext2D | null = null;
   const chars = '.:=+xok0%W#@';
   return (mode: RenderStyle) => {
+    const size = printSize();
+    if (size === 360) buffer ??= document.createElement('canvas').getContext('2d');
+    else buffer = null;
+    const ctx = buffer ?? output;
+    const side = buffer ? 720 : 1440;
+    if (ctx.canvas.width !== side) {
+      ctx.canvas.width = ctx.canvas.height = side;
+      if (buffer) ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+    }
     ctx.clearRect(0, 0, 1440, 1440);
+    ctx.font = 'bold 15px monospace';
     ctx.fillStyle = mode === 'ASCII' ? ink : '#abffda';
-    for (let y = 0; y < 180; y += mode === 'ASCII' ? 2 : 1) {
+    // Let fine contours show through the spaces between characters.
+    if (mode === 'ASCII') {
+      ctx.globalAlpha = 0.43;
+      ctx.drawImage(image, 0, 0, 1440, 1440);
+    }
+    const rows = mode === 'ASCII' || size === 360 ? 2 : 1;
+    for (let y = 0; y < 180; y += rows) {
       for (let x = 0; x < 180; x++) {
-        const value = tones[y * 180 + x];
+        const i = y * 180 + x;
+        const value = rows === 2 ? (tones[i] + tones[i + 180]) / 2 : tones[i];
         if (mode === 'ASCII') {
-          const light = (value + tones[(y + 1) * 180 + x]) / 2;
-          if (light < 0.018) continue;
-          // A dim cell behind the glyph preserves tone on small displays,
-          // even when a letter is just two physical pixels wide.
-          const tone = Math.min(1, light * 1.55);
-          ctx.globalAlpha = tone * 0.26;
-          ctx.fillRect(x * 8, y * 8, 8, 16);
+          if (value < 0.018) continue;
+          const tone = Math.min(1, value ** 0.62 * 1.09);
           ctx.globalAlpha = tone;
-          const glyph = chars[Math.round(Math.sqrt(tone) * (chars.length - 1))];
+          const glyph = chars[Math.round(tone * (chars.length - 1))];
           ctx.fillText(glyph, x * 8, y * 8 + 13, 8);
         } else {
           if (value < 0.025) continue;
-          // Each scanline has its own eight-pixel band. Vary both the
-          // thickness and the light output without crossing the next line.
-          const tone = Math.min(1, Math.sqrt(value * 1.33));
-          const height = 1.4 + 5.4 * tone;
+          // Pair rows on small displays to keep the gaps between lines.
+          const tone = Math.min(1, Math.sqrt(value) * 1.08);
+          const height = rows * (2.3 + 4.5 * tone);
           ctx.globalAlpha = tone;
-          ctx.fillRect(x * 8, y * 8 + 4 - height / 2, 8, height);
+          ctx.fillRect(x * 8, y * 8 + rows * 4 - height / 2, 8, height);
         }
       }
     }
-    ctx.globalAlpha = 1;
+    if (buffer) {
+      if (render.width !== size) render.width = render.height = size;
+      output.clearRect(0, 0, size, size);
+      output.imageSmoothingQuality = 'high';
+      output.drawImage(buffer.canvas, 0, 0, size, size);
+    }
   };
 }
 

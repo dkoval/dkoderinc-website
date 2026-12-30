@@ -57,6 +57,35 @@ test('Remix follows the same three positions across editions and returns to the 
   expect(await matchesOpening()).toBe(true);
 });
 
+test('resizing keeps the chosen print and restores its detail after a mode switch', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Remix portrait' }).click();
+  const canvas = page.locator('#render');
+  await expect(canvas).toHaveJSProperty('width', 1440);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(canvas).toHaveJSProperty('width', 360);
+  await expect(page.locator('.render-name')).toHaveText('Scanlines');
+  await selectMode(page, 'Lo-Fi');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await selectMode(page, 'Enhanced');
+  await expect(canvas).toHaveJSProperty('width', 1440);
+  await expect(page.locator('.render-name')).toHaveText('Scanlines');
+});
+
+test('a failed portrait request leaves the smaller print and text remixes available', async ({ page }) => {
+  await page.route(/\/images\/dmytro(-small)?\.webp$/, (route) => route.abort());
+  const fallback = page.waitForResponse(/\/images\/headshot-560\.webp$/);
+  await page.goto('/');
+  expect((await fallback).ok()).toBe(true);
+  await expect(page.locator('.print')).toBeVisible();
+  const remix = page.getByRole('button', { name: 'Remix portrait' });
+  await expect(remix).toBeHidden();
+  await selectMode(page, 'Lo-Fi');
+  await remix.click();
+  await expect(page.locator('.render-name')).toHaveText('Blocks');
+});
+
 test('a role can be bookmarked and reopened from the URL', async ({ page }) => {
   await page.goto('/#ubs');
   const role = page.locator('#ubs');

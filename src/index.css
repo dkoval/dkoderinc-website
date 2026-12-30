@@ -345,9 +345,6 @@ h1 span::after {
 #render {
   mask-image: radial-gradient(ellipse 51% 58% at 50% 45%, black 59%, transparent 98%);
 }
-.print.fallback {
-  mask-image: radial-gradient(ellipse 47% 50% at center, black 44%, transparent);
-}
 .hero-base {
   position: relative;
   z-index: 1;
@@ -1398,7 +1395,7 @@ footer svg {
     min-width: 200px;
   }
   .intro {
-    padding-bottom: 2px;
+    padding-bottom: 10px;
   }
   .actions {
     margin-top: 15px;
