@@ -918,7 +918,7 @@ footer svg {
     gap: 4px;
   }
   .stack dd:not(:last-child) {
-    margin-bottom: 10px;
+    margin-bottom: 14px;
   }
   .links a {
     font-size: clamp(20px, 5.3vw, 24px);

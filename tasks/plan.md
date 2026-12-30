@@ -85,3 +85,4 @@ The portal and mobile payments API at Infopulse were separate projects. Project 
 ## Expertise · 30 December 2026
 
 - [x] Remove GitLab CI. Replace Tooling with Testing and AI coding tools. Pair Testcontainers with WireMock from the supporting CV materials. Include Codex alongside Claude Code and name skills, subagents and MCP integrations. Check both modes at seven sizes from 320 to 1440 pixels. Tighten the mobile spacing so the Skills bookmark shows all eight rows at 390 × 844.
+- [x] After review, remove the Testing row to keep Expertise focused on broader capabilities. Leave Backend and AI coding tools unchanged. Restore the original mobile spacing. All seven rows fit at the Skills bookmark at 390 × 844 in both modes.
