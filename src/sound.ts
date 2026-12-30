@@ -60,7 +60,7 @@ export function initSound() {
   }
 
   document.addEventListener('click', (event) => {
-    const control = (event.target as Element).closest('button, a, summary');
+    const control = (event.target as Element).closest('button, a, summary, input[type="radio"]');
     if (!control) return;
     if (control === button) {
       enabled = !enabled;

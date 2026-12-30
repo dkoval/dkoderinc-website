@@ -396,28 +396,56 @@ h1 span::after {
   height: 19px;
 }
 .remix {
-  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
 }
 .remix button {
   font: 12px var(--mono);
+  white-space: nowrap;
 }
 .remix svg {
   color: var(--mint);
 }
 .ticks {
   display: flex;
-  gap: 4px;
+  flex: none;
 }
-.ticks i {
-  width: 13px;
-  height: 3px;
-  background: #43504b;
+.ticks input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 44px;
+  margin: 0;
+  color: #647a70;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.2s;
 }
-.remix:not([data-style]) i:first-child,
-.remix[data-style='0'] i:first-child,
-.remix[data-style='1'] i:nth-child(2),
-.remix[data-style='2'] i:nth-child(3) {
-  background: var(--mint);
+.ticks input::before {
+  content: '';
+  width: 68%;
+  border-top: 3px solid;
+}
+.ticks input:checked {
+  color: var(--mint);
+}
+.ticks input:checked::before {
+  border-top-width: 5px;
+}
+/* WebKit can drop :focus-visible when arrow keys move between radios. */
+.ticks input:focus {
+  outline: none;
+}
+.ticks input:focus::before {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 960px), (any-pointer: coarse) {
+  .ticks input {
+    width: 44px;
+  }
 }
 .render-name {
   position: absolute;
@@ -614,6 +642,9 @@ footer svg {
   transform: rotate(180deg);
 }
 @media (hover: hover) {
+  .ticks input:hover:not(:checked) {
+    color: var(--ink);
+  }
   a:hover,
   button:hover,
   summary:hover,

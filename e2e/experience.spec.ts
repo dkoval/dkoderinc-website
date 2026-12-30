@@ -57,6 +57,36 @@ test('Remix follows the same three positions across editions and returns to the 
   expect(await matchesOpening()).toBe(true);
 });
 
+test('portrait choices jump directly and stay in sync with Remix and mode changes', async ({ page }) => {
+  await page.goto('/');
+  const styles = page.getByRole('radiogroup', { name: 'Portrait style' });
+  const pick = (name: string) => styles.getByRole('radio', { name, exact: true });
+  await expect(styles.getByRole('radio')).toHaveCount(3);
+  await expect(pick('ASCII')).toBeChecked();
+  await pick('Matrix').click();
+  await expect(page.locator('.print')).toBeVisible();
+  await pick('Matrix').click();
+  await expect(pick('Matrix')).toBeChecked();
+  await expect(page.locator('.render-name')).toHaveText('Matrix');
+
+  await selectMode(page, 'Lo-Fi');
+  await expect(pick('ASCII')).toBeChecked();
+  await pick('Binary').click();
+  await expect(page.locator('.ascii')).toHaveAttribute('data-style', 'Binary');
+  await pick('Binary').press('ArrowRight');
+  await expect(pick('Blocks')).toBeChecked();
+  await expect(pick('Blocks')).toBeFocused();
+  await expect(page.locator('.ascii svg')).toBeVisible();
+
+  await selectMode(page, 'Enhanced');
+  await expect(pick('Scanlines')).toBeChecked();
+  await pick('Scanlines').press('ArrowLeft');
+  await expect(pick('ASCII')).toBeChecked();
+  await expect(page.locator('#render')).toBeVisible();
+  await page.getByRole('button', { name: 'Remix portrait' }).click();
+  await expect(pick('Scanlines')).toBeChecked();
+});
+
 test('resizing keeps the chosen print and restores its detail after a mode switch', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
