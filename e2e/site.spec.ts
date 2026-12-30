@@ -253,6 +253,30 @@ test.describe('without JavaScript', () => {
 
 test.describe('touch', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 568 } });
+  test('each portrait bar is a separate touch target in both modes', async ({ page }) => {
+    await page.goto('/');
+    const styles = page.getByRole('radiogroup', { name: 'Portrait style' });
+    for (const [edition, names] of [
+      ['Enhanced', ['ASCII', 'Scanlines', 'Matrix']],
+      ['Lo-Fi', ['Binary', 'Blocks', 'ASCII']],
+    ] as const) {
+      await mode(page, edition).tap();
+      for (const index of [2, 1, 0]) {
+        const radio = styles.getByRole('radio').nth(index);
+        await expect(radio).toBeVisible();
+        await expect(radio).toHaveAccessibleName(names[index]);
+        const box = (await radio.boundingBox())!;
+        expect(Math.round(box.width)).toBeGreaterThanOrEqual(44);
+        expect(Math.round(box.height)).toBeGreaterThanOrEqual(44);
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(320);
+        await radio.tap();
+        await expect(radio).toBeChecked();
+        await expect(page.locator('.render-name')).toHaveText(names[index]);
+      }
+    }
+  });
+
   test('dismisses the menu on an outside tap or a switch to desktop navigation', async ({ page }) => {
     await page.goto('/');
     const menu = page.getByRole('button', { name: 'Menu' });

@@ -111,6 +111,16 @@ let position = 0;
 let drawPortrait: DrawPortrait | undefined;
 let blocks: SVGSVGElement | undefined;
 
+const picker = remix.querySelector('.ticks')!;
+const portraitChoices = portraits.map((_, index) => {
+  const choice = document.createElement('input');
+  choice.type = 'radio';
+  choice.name = 'portrait-style';
+  choice.onchange = () => selectPortrait(index);
+  picker.append(choice);
+  return choice;
+});
+
 // A fallback font can give ░▒▓█ different widths from spaces. Place the cells
 // on the original text grid and group them by tone to keep the DOM small.
 function blockPortrait() {
@@ -169,18 +179,27 @@ function typesetPortrait() {
 }
 
 function renderPortrait() {
-  const manual = root.dataset.mode === 'lofi';
-  const { enhanced, lofi } = portraits[position];
-  remix.hidden = !manual && !drawPortrait;
+  const mode = root.dataset.mode === 'lofi' ? 'lofi' : 'enhanced';
+  const portrait = portraits[position];
+  remix.hidden = mode === 'enhanced' && !drawPortrait;
   remix.dataset.style = String(position);
-  remix.querySelector('.render-name')!.textContent = manual ? lofi : enhanced;
-  if (manual) typesetPortrait();
-  else drawPortrait?.(enhanced);
+  portraitChoices.forEach((choice, index) => {
+    const name = portraits[index][mode];
+    choice.setAttribute('aria-label', name);
+    choice.title = name;
+    choice.checked = index === position;
+  });
+  remix.querySelector('.render-name')!.textContent = portrait[mode];
+  if (mode === 'lofi') typesetPortrait();
+  else drawPortrait?.(portrait.enhanced);
 }
-remix.querySelector('button')!.onclick = () => {
-  position = (position + 1) % portraits.length;
+
+function selectPortrait(index: number) {
+  position = index;
   renderPortrait();
-};
+}
+
+remix.querySelector('button')!.onclick = () => selectPortrait((position + 1) % portraits.length);
 
 function portraitReady(draw?: DrawPortrait) {
   drawPortrait = draw;
