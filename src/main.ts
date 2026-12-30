@@ -104,17 +104,57 @@ const original = ascii.textContent!;
 const tones = ' .:-=+tioxwk0Z8W%#@';
 const portraits = [
   { enhanced: 'ASCII', lofi: 'Binary', palette: ' 100110100111010100' },
-  { enhanced: 'Scanlines', lofi: 'Blocks', palette: ' ░░░░▒▒▒▒▓▓▓▓▓█████' },
+  { enhanced: 'Scanlines', lofi: 'Blocks' },
   { enhanced: 'Matrix', lofi: 'ASCII', palette: tones },
 ] as const;
 let position = 0;
 let drawPortrait: DrawPortrait | undefined;
+let blocks: SVGSVGElement | undefined;
 
-// One text layer per pair of tones keeps the binary and block prints shaded
-// without adding thousands of elements. Spaces keep all nine layers in register.
+// A fallback font can give ░▒▓█ different widths from spaces. Place the cells
+// on the original text grid and group them by tone to keep the DOM small.
+function blockPortrait() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  const rows = original.split('\n');
+  svg.setAttribute('viewBox', `0 0 112 ${rows.length}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.height = `${rows.length}lh`;
+
+  const paths = Array<string>(tones.length).fill('');
+  for (const [y, row] of rows.entries()) {
+    for (let x = 0; x < row.length; x++) {
+      const level = tones.indexOf(row[x]);
+      if (level > 0) paths[level] += `M${x} ${y}h1v1h-1z`;
+    }
+  }
+
+  // Opaque shades prevent bright seams between adjacent cells in WebKit.
+  const canMix = CSS.supports('color', 'color-mix(in srgb, black, white)');
+  for (const [level, cells] of paths.entries()) {
+    if (!cells) continue;
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', cells);
+    const tone = (level / (tones.length - 1)) ** 1.28;
+    if (canMix) path.style.fill = `color-mix(in srgb, currentColor ${tone * 100}%, var(--bg))`;
+    else path.style.fillOpacity = String(tone);
+    svg.append(path);
+  }
+  return svg;
+}
+
 function typesetPortrait() {
-  const { lofi, palette } = portraits[position];
-  ascii.dataset.style = lofi;
+  const portrait = portraits[position];
+  ascii.dataset.style = portrait.lofi;
+  if (portrait.lofi === 'Blocks') {
+    blocks ??= blockPortrait();
+    ascii.replaceChildren(blocks);
+    return;
+  }
+
+  // Binary and ASCII use one text layer per pair of tones.
+  const { lofi, palette } = portrait;
   const layers = Array.from({ length: 9 }, (_, i) => {
     const layer = document.createElement('span');
     const tone = (i + 1) / 9;

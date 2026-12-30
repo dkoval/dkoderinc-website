@@ -138,6 +138,8 @@ test('manual shows a text portrait and readable narrow records without font or i
   );
   expect(overlap).toBe(false);
   await expect(page.locator('pre')).toBeVisible();
+  await page.getByRole('button', { name: 'Remix portrait' }).click();
+  await expect(page.locator('.render-name')).toHaveText('Blocks');
   expect(assets).toEqual([]);
 });
 
@@ -259,7 +261,20 @@ test('switching before the portrait module arrives cannot break Remix', async ({
   await expect(page.locator('.render-name')).toHaveText('ASCII');
 });
 
-test('Lo-Fi can remix the portrait with text alone when canvas is unavailable', async ({ page }) => {
+test('Lo-Fi Blocks stays aligned when spaces and block characters have different widths', async ({ page }) => {
+  await page.setViewportSize({ width: 448, height: 794 });
+  await page.addInitScript(() => localStorage.setItem('dkoder-mode', 'lofi'));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Remix portrait' }).click();
+  const face = page.locator('.ascii');
+  await expect(face).toHaveAttribute('data-style', 'Blocks');
+  const reference = await face.screenshot();
+  // Simulate a fallback font's unequal advances without relying on a particular OS font.
+  await page.addStyleTag({ content: '.ascii { word-spacing: 0.25ch }' });
+  expect((await face.screenshot()).equals(reference)).toBe(true);
+});
+
+test('Lo-Fi can remix the portrait when canvas is unavailable', async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
@@ -272,7 +287,7 @@ test('Lo-Fi can remix the portrait with text alone when canvas is unavailable', 
   await expect(page.locator('.render-name')).toHaveText('Binary');
   await remix.click();
   await expect(page.locator('.render-name')).toHaveText('Blocks');
-  await expect(face).not.toHaveText(original!);
+  await expect(face.locator('svg path').first()).toBeVisible();
   await remix.click();
   await expect(page.locator('.render-name')).toHaveText('ASCII');
   await remix.click();
