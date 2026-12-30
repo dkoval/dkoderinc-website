@@ -50,8 +50,50 @@ export function mount(ready: (draw?: DrawPortrait) => void) {
   source.src = getComputedStyle(print).backgroundImage.slice(5, -2);
 }
 
-// Browser downscaling can alias the printed dots into stripes. Average
-// a 4×4 block per cell to keep the fine details around the eyes and smile.
+// Positions in the 180-column print, including the tilt of each eyelid.
+const eyes = [
+  { x: 73.75, y: 58, slope: 0.04 },
+  { x: 99.5, y: 62, slope: 0.14 },
+];
+const cell = 8;
+const printSide = 180 * cell;
+
+// The eyelid, pupil and reflection can all land in one character. Reuse
+// the sampler to keep just this strip of the print at full resolution.
+function sampleEyes(image: HTMLImageElement, grid: CanvasRenderingContext2D) {
+  const left = 60 * cell;
+  const top = 50 * cell;
+  const width = 54 * cell;
+  const height = 20 * cell;
+  const strip = grid.canvas;
+  strip.width = width;
+  strip.height = height;
+  grid.drawImage(image, -left, -top, printSide, printSide);
+  const layer = grid.getImageData(0, 0, width, height);
+  const pixels = layer.data;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const eye = eyes[x < width / 2 ? 0 : 1];
+      const dx = (left + x + 0.5) / cell - eye.x;
+      const dy = (top + y + 0.5) / cell - eye.y - eye.slope * dx;
+      const weight = 1 - (dx / 13) ** 2 - (dy / 6) ** 2;
+      const i = (y * width + x) * 4;
+      // Fade out before the edge of the strip. ImageData clamps alpha to 0–255.
+      pixels[i + 3] = 255 * 1.2 * weight;
+      if (weight <= 0) continue;
+      // Lift midtones while keeping true black and the actual reflections.
+      const green = pixels[i + 1] / 255;
+      const light = (3.7 * green) / (1 + 2.7 * green);
+      pixels[i] = 150 * light;
+      pixels[i + 1] = 255 * light;
+      pixels[i + 2] = 201 * light;
+    }
+  }
+  grid.putImageData(layer, 0, 0);
+  return { strip, left, top };
+}
+
+// Average a 4×4 block per cell so the halftone dots don't alias into stripes.
 function samplePrint(image: HTMLImageElement) {
   const sample = document.createElement('canvas');
   sample.width = sample.height = 720;
@@ -65,29 +107,29 @@ function samplePrint(image: HTMLImageElement) {
       tones[(y >> 2) * 180 + (x >> 2)] += green / (16 * 255);
     }
   }
-  // Lift the shadows under the tilted brim. At glyph scale the dark
-  // eyelids otherwise merge with the pupils and the cap's shadow.
-  for (const [cx, cy] of [[73, 57], [99, 61]]) {
+  // Lighten the surrounding characters under the cap's shadow.
+  for (const eye of eyes) {
+    const cx = Math.floor(eye.x);
+    const cy = eye.y;
     for (let y = -8; y <= 8; y++) {
       for (let x = -13; x <= 13; x++) {
         const weight = Math.max(0, 1 - (x / 13) ** 2 - (y / 8) ** 2);
         const i = (cy + y) * 180 + cx + x;
-        tones[i] += 1.55 * weight * tones[i] * (1 - tones[i]);
+        tones[i] += 1.1 * weight * tones[i] * (1 - tones[i]);
       }
     }
-    tones[cy * 180 + cx] = 0.54; // Preserve the catchlight.
   }
-  return tones;
+  return { tones, detail: sampleEyes(image, grid) };
 }
 
 // Below three device pixels per line, filter the grid before the browser
 // scales it. Otherwise the gaps interfere and form bands across the face.
 function printSize() {
-  return portrait.offsetWidth * devicePixelRatio < 540 ? 360 : 1440;
+  return portrait.offsetWidth * devicePixelRatio < 540 ? 360 : printSide;
 }
 
 function makeRenderer(image: HTMLImageElement) {
-  const tones = samplePrint(image);
+  const { tones, detail } = samplePrint(image);
   const output = render.getContext('2d')!;
   let buffer: CanvasRenderingContext2D | null = null;
   const chars = '.:=+xok0%W#@';
@@ -96,18 +138,18 @@ function makeRenderer(image: HTMLImageElement) {
     if (size === 360) buffer ??= document.createElement('canvas').getContext('2d');
     else buffer = null;
     const ctx = buffer ?? output;
-    const side = buffer ? 720 : 1440;
+    const side = buffer ? 720 : printSide;
     if (ctx.canvas.width !== side) {
       ctx.canvas.width = ctx.canvas.height = side;
       if (buffer) ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
     }
-    ctx.clearRect(0, 0, 1440, 1440);
+    ctx.clearRect(0, 0, printSide, printSide);
     ctx.font = 'bold 15px monospace';
     ctx.fillStyle = mode === 'ASCII' ? ink : '#abffda';
     // Let fine contours show through the spaces between characters.
     if (mode === 'ASCII') {
-      ctx.globalAlpha = 0.43;
-      ctx.drawImage(image, 0, 0, 1440, 1440);
+      ctx.globalAlpha = 0.61;
+      ctx.drawImage(image, 0, 0, printSide, printSide);
     }
     const rows = mode === 'ASCII' || size === 360 ? 2 : 1;
     for (let y = 0; y < 180; y += rows) {
@@ -117,18 +159,30 @@ function makeRenderer(image: HTMLImageElement) {
         if (mode === 'ASCII') {
           if (value < 0.018) continue;
           const tone = Math.min(1, value ** 0.62 * 1.09);
-          ctx.globalAlpha = tone;
+          ctx.globalAlpha = tone * 0.93;
           const glyph = chars[Math.round(tone * (chars.length - 1))];
-          ctx.fillText(glyph, x * 8, y * 8 + 13, 8);
+          ctx.fillText(glyph, x * cell, y * cell + 13, cell);
         } else {
           if (value < 0.025) continue;
           // Pair rows on small displays to keep the gaps between lines.
           const tone = Math.min(1, Math.sqrt(value) * 1.08);
           const height = rows * (2.3 + 4.5 * tone);
           ctx.globalAlpha = tone;
-          ctx.fillRect(x * 8, y * 8 + rows * 4 - height / 2, 8, height);
+          ctx.fillRect(x * cell, (y + rows / 2) * cell - height / 2, cell, height);
         }
       }
+    }
+    // The coarser double rows need more of the original detail.
+    ctx.globalAlpha = rows === 2 ? 0.68 : 0.32;
+    ctx.drawImage(detail.strip, detail.left, detail.top);
+    if (mode === 'Scanlines') {
+      // Tint the strokes without filling in the gaps between scanlines.
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.globalAlpha = 0.28;
+      ctx.drawImage(image, 0, 0, printSide, printSide);
+      ctx.globalAlpha = 0.72;
+      ctx.drawImage(detail.strip, detail.left, detail.top);
+      ctx.globalCompositeOperation = 'source-over';
     }
     if (buffer) {
       if (render.width !== size) render.width = render.height = size;
