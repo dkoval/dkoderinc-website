@@ -75,7 +75,11 @@ function highlight() {
   }
 }
 window.addEventListener('scroll', highlight, { passive: true });
-window.addEventListener('resize', highlight);
+window.addEventListener('resize', () => {
+  // Don't reopen the drawer when a tablet rotates back to portrait.
+  if (nav.classList.contains('open') && !menu.offsetWidth) setMenu(false);
+  highlight();
+});
 
 function openTarget() {
   clampedAnchor = undefined;
