@@ -1,6 +1,6 @@
 # [dkoderinc.com](https://dkoderinc.com/)
 
-Dmytro Koval’s personal website, built with Vite and TypeScript. **Enhanced** features an interactive portrait. **Lo-Fi** presents the same HTML document as a UNIX manual.
+Personal website, built with Vite and TypeScript. **Enhanced** features an interactive portrait. **Lo-Fi** presents the same HTML document as a UNIX manual.
 
 [Design and architecture](docs/adr/0001-static-portfolio.md) · [Test report](docs/review/README.md)
 
