@@ -12,14 +12,9 @@
     "permission": {"status":"pass","evidence":"Simulated denied localStorage. Both mode controls continued to work in memory."}
   },
   "renderedEvidence": [
-    {"viewport":"320x568","artifact":"screens/Enhanced-320.png","observation":"Compact portrait leaves room for both main links and the remix control."},
     {"viewport":"390x844","artifact":"screens/Enhanced-390.png","observation":"The name fits on a single line, with clear breathing room around the role and controls."},
-    {"viewport":"568x320","artifact":"screens/Lo-Fi-568.png","observation":"Landscape pairs the text portrait with name, role and contact path."},
-    {"viewport":"768x1024","artifact":"screens/Lo-Fi-768.png","observation":"The text portrait and introduction fit without colliding with the controls."},
+    {"viewport":"390x844","artifact":"screens/Lo-Fi-390.png","observation":"The binary portrait sits above the introduction. Both main links and the remix control fit above About me."},
     {"viewport":"1440x900","artifact":"screens/Enhanced-1440.png","observation":"Two-line name balances the cap portrait. Detail in the raster is concentrated away from the copy."},
-    {"viewport":"1440x900","artifact":"screens/Scanlines-1440.png","observation":"Shading preserves the cap, nose and smile across horizontal lines."},
-    {"viewport":"1440x900","artifact":"screens/skills.png","observation":"Leadership and technical skills share a short index. The contact links follow directly."},
-    {"viewport":"1280x800","artifact":"screens/work.png","observation":"Both projects fit together, with ARQ Finance first and UBS Neo FX second."},
-    {"viewport":"390x844","artifact":"screens/trade-search.png","observation":"A direct link shows the full trade search case followed by Experience."}
+    {"viewport":"1440x900","artifact":"screens/Lo-Fi-1440.png","observation":"The binary portrait sits beside the introduction. The complete About me section fits below the two columns."}
   ]
 }

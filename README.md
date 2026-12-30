@@ -52,7 +52,18 @@ Playwright starts its own production preview on port 4174. The [e2e](https://e2e
 
 With the production preview running on port 4173, use `npm run profile` in another shell. Keep the computer idle during the run. Review per-run timings and encoded body bytes. The [validation notes](docs/review/README.md) describe the budget and interpretation.
 
-The visual baselines target the pinned Playwright Chromium on macOS. Inspect actual and diff images in `test-results` before updating. For intentional changes, run `npm run test:visual -- --update-snapshots`, inspect `docs/review/screens`, then rerun the comparison. Screen font rendering varies across operating systems.
+### Visual checks
+
+`npm run test:visual` compares the four [shared homepage references](docs/review/README.md#shared-screenshots) in the pinned Playwright Chromium on macOS. It also checks the other layouts, portrait remixes and reading paths, saving 24 screenshots for inspection in `test-results/`. Review them before the next Playwright run clears that directory. Font rendering varies across operating systems.
+
+For pixel comparisons of all 28 views, create the extra references from a known good checkout **before editing**. Git ignores `docs/review/screens/local/`.
+
+```sh
+FULL_VISUAL=1 npm run test:visual -- --update-snapshots=missing
+FULL_VISUAL=1 npm run test:visual
+```
+
+Run the second command again after editing. Inspect actual and diff images in `test-results/` before accepting changes. Use `npm run test:visual -- --update-snapshots` for intentional changes to the four shared images. Add `FULL_VISUAL=1` to refresh local references too. Review the changes and rerun the comparison.
 
 ## Cloudflare Workers
 

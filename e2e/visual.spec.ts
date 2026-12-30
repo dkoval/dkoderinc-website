@@ -1,6 +1,16 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 test.use({ reducedMotion: 'reduce', timezoneId: 'Europe/Warsaw' });
+
+// Keep review captures separate from the references used for local comparisons.
+async function review(target: Page | Locator, file: string, maxDiffPixelRatio = 0) {
+  if (process.env.FULL_VISUAL === '1') {
+    await expect(target).toHaveScreenshot(['local', file], { maxDiffPixelRatio });
+  } else {
+    await target.screenshot({ path: test.info().outputPath(file), animations: 'disabled' });
+  }
+}
+
 for (const [width, height] of [
   [320, 568],
   [390, 844],
@@ -18,10 +28,14 @@ for (const [width, height] of [
       await expect(control).toHaveAttribute('aria-pressed', 'true');
       await page.mouse.move(0, 0);
       await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot(`${name}-${width}.png`, {
-        animations: 'disabled',
-        maxDiffPixelRatio: 0.001,
-      });
+      await expect(page.locator('h1')).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const file = `${name}-${width}.png`;
+      if (width === 390 || width === 1440) {
+        await expect(page).toHaveScreenshot(file, { animations: 'disabled', maxDiffPixelRatio: 0.001 });
+      } else {
+        await review(page, file, 0.001);
+      }
     }
   });
 }
@@ -45,7 +59,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
         await remix.press('Enter');
         await expect(page.locator('.render-name')).toHaveText(name);
         const artwork = mode === 'Lo-Fi' && name === 'ASCII' ? 'Lo-Fi-ASCII' : name;
-        await expect(page.locator(selector)).toHaveScreenshot(`${artwork}-${width}.png`);
+        await expect(page.locator(selector)).toBeVisible();
+        await review(page.locator(selector), `${artwork}-${width}.png`);
       }
     }
   });
@@ -55,25 +70,31 @@ test('recruiter reading path', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#about');
   await page.evaluate(() => document.fonts.ready);
-  await expect(page).toHaveScreenshot('about.png');
+  await expect(page.locator('#about h2')).toBeInViewport();
+  await review(page, 'about.png');
   await page.goto('/#skills');
-  await expect(page).toHaveScreenshot('skills.png');
+  await expect(page.locator('#skills h2')).toBeInViewport();
+  await review(page, 'skills.png');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#journey');
   await page.locator('.all-roles').press('Enter');
-  await expect(page).toHaveScreenshot('roles.png');
+  await expect(page.locator('#roles details[open]')).toHaveCount(7);
+  await review(page, 'roles.png');
 });
 
 test('featured work in both editions', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/#work');
   await page.evaluate(() => document.fonts.ready);
-  await expect(page).toHaveScreenshot('work.png');
+  await expect(page.locator('#work h2')).toBeInViewport();
+  await review(page, 'work.png');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#trade-search');
-  await expect(page).toHaveScreenshot('trade-search.png');
+  await expect(page.locator('#trade-search h3')).toBeInViewport();
+  await review(page, 'trade-search.png');
   await page.getByRole('button', { name: 'Lo-Fi' }).click();
   await page.goto('/#work');
   await page.mouse.move(0, 0);
-  await expect(page).toHaveScreenshot('work-lofi.png');
+  await expect(page.locator('#payments h3')).toBeInViewport();
+  await review(page, 'work-lofi.png');
 });
