@@ -10,7 +10,7 @@ Personal website, built with Vite and TypeScript. **Enhanced** features an inter
 
 ## Local development
 
-Use Node.js 24 and npm. No credentials are required.
+Use Node.js 24 (24.8.0 or later) and npm. No credentials are required.
 
 ```sh
 npm ci
@@ -18,6 +18,8 @@ npm run dev
 ```
 
 To preview the production build, run `npm run build` followed by `npm run preview`. Open the URL Vite prints.
+
+[Dependabot](.github/dependabot.yml) checks npm every Monday and groups minor and patch updates into one pull request. The Node types follow the runtime’s major version. TypeScript stays on 6.0.x until `typescript-eslint` supports a newer release.
 
 ## Editing content
 
