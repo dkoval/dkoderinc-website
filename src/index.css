@@ -524,6 +524,7 @@ article h3 {
   text-wrap: balance;
   margin: 10px 0 16px;
 }
+.about p,
 article p {
   text-wrap: pretty;
 }
