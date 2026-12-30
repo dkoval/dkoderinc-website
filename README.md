@@ -2,7 +2,7 @@
 
 Dmytro Koval’s site pairs an interactive code portrait with a compact UNIX manual. Both editions use one HTML document. Read about streaming search at `/#trade-search` and treasury infrastructure at `/#payments`. Explore career history at `/#journey` and expertise at `/#skills`.
 
-[Design and engineering](docs/adr/0001-static-portfolio.md) · [Test report and screenshots](docs/review/README.md) · [Project plan](tasks/plan.md)
+[Design and engineering](docs/adr/0001-static-portfolio.md) · [Test report and screenshots](docs/review/README.md)
 
 ## Local development
 

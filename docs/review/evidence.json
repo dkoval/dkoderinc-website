@@ -1,5 +1,5 @@
 {
-  "contract": "../../tasks/plan.md",
+  "contract": "../adr/0001-static-portfolio.md",
   "targetViewports": ["320x568", "390x844", "568x320", "768x1024", "1440x900"],
   "accessibility": {"status":"pass","evidence":"Selected axe A and AA rules reported zero violations in both modes in all three engines. Keyboard traversal and visible focus were also reviewed. Screen reader hardware testing is outside this check."},
   "responsive": {"status":"pass","evidence":"Checked both editions at phone, landscape, tablet and desktop sizes. The touch test checks scroll width after changing mode, including 320px."},
