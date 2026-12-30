@@ -1,0 +1,141 @@
+<section id="about" class="chapter about">
+  <div class="chapter-title">
+    <span class="eyebrow">01 / About</span>
+    <h2>About me</h2>
+  </div>
+  <div class="prose">
+    <p class="lead">I’ve been building software since 2007. I do my best work when I can lead the design and write the code.</p>
+    <p>At ARQ, a fast‑moving fintech, I’m responsible for the architecture and reliability of our <a href="#payments">treasury payment service</a>. My work on the Finance team also covers FX pricing, reconciliation and <a href="https://reserves.bridge.xyz/usds_arq">ARQ USDs</a>, our US dollar stablecoin.</p>
+    <p>Before joining ARQ, I spent a decade building foreign exchange platforms for UBS. I served as technical lead for <a href="#trade-search">live trade search on Neo FX</a>, following earlier work on pricing and order execution.</p>
+  </div>
+</section>
+
+<section id="work" class="chapter">
+  <div class="chapter-title">
+    <span class="eyebrow">02 / Work</span>
+    <h2>Selected work</h2>
+  </div>
+  <div class="prose">
+    <article id="payments">
+      <span class="meta">ARQ · Finance</span>
+      <h3>One API for treasury payouts</h3>
+      <p>A bank transfer and a crypto payout follow the same approval rules at ARQ. I designed and built the treasury service that handles both.</p>
+      <p>I defined a common interface for banks, exchanges and custodians. My teammates and I used it to add new payment routes behind a single API.</p>
+    </article>
+    <article id="trade-search">
+      <span class="meta">UBS Neo FX · Technical lead</span>
+      <h3>Streaming search for trades and orders</h3>
+      <p>I designed the backend for the Neo FX trade blotter and built its real-time data pipelines. Traders could search their history and follow live activity in the same view.</p>
+      <p>After the first results came back, the search ran in reverse. We matched each incoming trade or order update against active queries and streamed the changes to the traders following them.</p>
+    </article>
+  </div>
+</section>
+
+<section id="journey" class="chapter journey">
+  <div class="chapter-title">
+    <span class="eyebrow">03 / Journey</span>
+    <h2>Experience</h2>
+    <button class="all-roles js" aria-controls="roles">Expand all roles</button>
+  </div>
+  <div class="records" id="roles">
+    <details id="arq">
+      <summary id="rates">
+        <span class="meta">2024–present</span>
+        <span class="record-name">ARQ <small>Senior Backend Engineer</small></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>On ARQ’s Finance team, we handle <a href="#payments">treasury payments</a>, automate invoice payments, maintain the general ledger and reconcile financial data.</p>
+        <p>I built the payment integration for ARQ USDs and helped move all US dollar payouts to it. I also built the exchange rate service our retail and business products share.</p>
+        <p>For the general ledger, I wrote the first version of the service that turns transactions into accounting events.</p>
+      </div>
+    </details>
+    <details id="glia">
+      <summary>
+        <span class="meta">2023–2024</span>
+        <span class="record-name">Glia <small>Staff Data Engineer</small></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>I standardised how we backfilled historical data across event-driven services.</p>
+        <p>I introduced Kafka Connect to stream events into the data warehouse. Reworking the SQL models to use those events improved the accuracy of our reports.</p>
+      </div>
+    </details>
+    <details id="ubs">
+      <summary>
+        <span class="meta">2018–2023</span>
+        <span class="record-name">UBS <small>Senior Software Engineer</small></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>I returned to Neo FX as technical lead for the new trade blotter. I designed the backend and built the data pipelines behind <a href="#trade-search">streaming search</a>.</p>
+        <p>Kafka carried trade and order updates. Elasticsearch matched them against active queries, and WebSockets delivered the results to traders.</p>
+      </div>
+    </details>
+    <details id="base-crm">
+      <summary>
+        <span class="meta">2016–2018</span>
+        <span class="record-name">Base CRM <small>Senior Software Engineer</small></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>I built real-time reporting pipelines with Kafka and Flink for one of Base’s largest customers. I also helped develop the service that captured changes in Base’s databases.</p>
+      </div>
+    </details>
+    <details id="luxoft">
+      <summary id="streams">
+        <span class="meta">2011–2016</span>
+        <span class="record-name">Luxoft <small>Senior Software Engineer</small></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>I worked on pricing and order execution for UBS FX Trader+ and its successor, Neo FX. I built a leasing mechanism to cancel a client’s price subscriptions when its connection dropped.</p>
+        <p>My design for REST and WebSocket access to the bank’s internal APIs became a reference implementation for new services.</p>
+      </div>
+    </details>
+    <details id="infopulse">
+      <summary>
+        <span class="meta">2008–2011</span>
+        <span class="record-name">Infopulse <small>Senior Software Engineer</small></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>I led the development of a portal for EDB Business Partner from design to production. It gave customers a single place to find EDB’s web service specifications.</p>
+        <p>I also chose the technology stack and built the first version of EDB’s mobile payments API.</p>
+      </div>
+    </details>
+    <details id="golden-telecom">
+      <summary>
+        <span class="meta">2007–2008</span>
+        <span class="record-name">Golden Telecom <small>Software Engineer</small></span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="prose">
+        <p>I helped build a web application for the team running Golden Telecom’s residential fibre network. I integrated it with the company’s billing systems.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="skills" class="chapter">
+  <div class="chapter-title">
+    <span class="eyebrow">04 / Skills</span>
+    <h2>Expertise</h2>
+  </div>
+  <dl class="stack">
+    <dt>Engineering</dt>
+    <dd>Distributed systems, event streaming, concurrency</dd>
+    <dt>Leadership</dt>
+    <dd>Technical direction, design and code reviews, cross-team planning</dd>
+    <dt>Languages</dt>
+    <dd>Java and Kotlin, with some Python</dd>
+    <dt>Backend</dt>
+    <dd>Spring Boot, jOOQ, PostgreSQL, Kafka, Elasticsearch</dd>
+    <dt>Infrastructure</dt>
+    <dd>AWS, Kubernetes, Docker</dd>
+    <dt>AI coding tools</dt>
+    <dd>Claude Code and Codex with skills, subagents and MCP integrations</dd>
+    <dt>Education</dt>
+    <dd>Master’s in applied mathematics</dd>
+  </dl>
+</section>

@@ -1,0 +1,56 @@
+# Release checks · 29–30 December 2026
+
+The tests below used a local production build of `design/2027` on macOS 27.3.1, Apple silicon, Node 24.13.
+
+## Results
+
+| Check | Evidence |
+| --- | --- |
+| TypeScript, Vite and ESLint | `npm run build` and `npm run lint` exited successfully. The main JS bundle was 3.15 kB gzip and the optional portrait module 2.02 kB gzip. |
+| Playwright | 93 passed, 31 per engine on Chromium 161, Firefox 162 and WebKit 27.2. [Site tests](../../e2e/site.spec.ts) and [interaction tests](../../e2e/experience.spec.ts) |
+| e2e.com | [Two visitor journeys](../../tests/visitor.e2e.ts) passed on the web engine's own Chromium. Tested the ARQ role link and direct access to both case studies. No paid model calls. |
+| Visual comparison | Nine [scenarios](../../e2e/visual.spec.ts) cover 28 local references, including all six portrait styles at two sizes. |
+| Cloudflare | Wrangler 4.177.0 packaged the final distribution with no bindings and exited on `--dry-run`. In the earlier routing check the local Worker returned HTTP 200 on the root, robots and sitemap, 301 for two old assets, and the custom 404 for a missing URL. A fingerprinted script had the expected one-year immutable cache. |
+| Manual checks | Checked the public GitHub destination in Chromium, identity and contact URLs against the original site, direct fragments, pointer trails, disclosure, keyboard traversal, mobile menu and reading position across edition changes. After a pointer sweep the trail canvas returned to zero illuminated pixels within one second. |
+
+## Performance
+
+[Raw mobile runs](mobile.json) use a cold browser context per load on the local Vite production preview. Chromium at 390×844, DPR 2, touch, CPU slowed 4×, 150ms latency, 1.6 Mbps down and 0.75 Mbps up. Timing cells are medians of three runs. Encoded body sizes include the document and its loaded resources, excluding headers.
+
+| Mode | Transfer / cap | FCP | LCP | CLS | First menu input duration |
+| --- | --- | --- | --- | --- | --- |
+| Enhanced mobile | 166.1 / 200 KiB | 444 ms | 444 ms | 0.00114 | 16 ms |
+| Lo-Fi mobile | 15.8 / 45 KiB | 456 ms | 456 ms | 0 | 16 ms |
+| Enhanced desktop, 1440×900 | 301.2 / 370 KiB | — | — | — | — |
+
+The Enhanced LCP occurred before the opening canvas was ready. In three separate cold loads under the same mobile conditions, the first animation frame with the ASCII canvas visible arrived at 1,427, 1,421 and 1,417 ms. No earlier frame showed the Matrix print.
+
+The desktop sample was an unthrottled cold visit to the local preview, 308,398 encoded bytes. The Lo-Fi browser test also checks that no web font or portrait bitmap loads on a cold manual visit.
+
+The first Enhanced mobile run had a CLS of 0.123. Two late changes moved the introduction. Reserving the control row and sizing the introduction independently of the fallback font reduced it to about 0.001. Deferred canvas work, bounded pointer trails, the smaller mobile image and static reading mode limit ongoing rendering cost.
+
+The [Core Web Vitals](https://web.dev/articles/vitals) targets are LCP at most 2.5 seconds, CLS at most 0.10 and INP at most 200 ms at the field 75th percentile. The lab test measures one input event. Field INP, performance on physical phones, sustained heat and battery impact remain unmeasured.
+
+## Accessibility and visual review
+
+Axe ran in each engine with every story expanded in both modes. The selected WCAG A and AA rules through 2.2 reported zero violations after fixing the audio label. Independent keyboard checks at widths 320, 390 and 1280 found no obscured focused elements. Tests cover keyboard disclosure, touch, history, retained controls, denied storage, reduced motion, unavailable graphics, network-delayed rendering code and script-free access. Audio tests observed a nonzero synthesized buffer scheduled on activation and no extra buffer while muted. In headless Firefox the audio context remained suspended during an output probe. A separate test checks that stale clicks disconnect when audio is unavailable. The tests do not establish audible playback.
+
+The editorial review focused the profile on hands-on technical leadership. Both featured projects are visible without interaction at 1280×800. The UBS case explains how incoming changes match active searches. The ARQ case shows how a shared interface helped the team extend treasury payments. Both editions omit the earlier diagrams and standalone collaboration examples.
+
+Independent checks caught a delayed portrait import, incorrect history restoration, a landscape header overlap and lost reading position at the end of the shorter edition. Regression tests cover each. After the fixes a separate browser pass checked 11 bookmarks and nine reading positions in each of three engines at six sizes, from 320×568 to 1440×1080. All 198 bookmark and 162 reading-position round trips passed. The full suite above ran again after final copy edits.
+
+This is an automated and manual accessibility review against [WCAG 2.2](https://www.w3.org/TR/WCAG22/). A screen-reader walkthrough with VoiceOver or NVDA, physical touchscreen testing and subjective listening on varied speakers remain outside the evidence. WebKit here is the Playwright engine. LinkedIn and X destinations match the public site, but login-dependent profile content and external uptime were not verified. No email was sent.
+
+### Local screenshots
+
+Follow the [visual checks](../../README.md#visual-checks) to capture both modes at five viewport sizes, all portrait remixes and six reading views. The [design review](evidence.json) records the observations. Screenshots and comparison images stay local.
+
+### Portrait review
+
+The revised Matrix artwork follows the source photograph’s head tilt, eyes and smile. The collar and neck have continuous shading, and the shirt is plain. The ASCII and Scanlines prints use the same WebP. The Lo-Fi drawings use nine shades of text and require no image download.
+
+The original ASCII renderer merged the eyelid and pupil into a few characters. A fixed highlight made the right eye appear as a spot. Desktop and mobile comparisons in all three engines showed the revised ASCII and Scanlines prints preserve the shape of the eyes and the reflections in the Matrix print.
+
+At 320px, reducing the full canvas directly produced bands across the face. The compact renderer now draws at 720px and filters to 360px. Chromium, Firefox and WebKit were checked at small sizes, in landscape and at desktop widths. Tests cover a failed WebP request and resizing while switching modes. Separate browser checks exercised the carousel without a resize observer or an extra drawing buffer.
+
+The 30 December update puts the most digital portrait first. Enhanced cycles through ASCII, Scanlines and Matrix. Lo-Fi cycles through Binary, Blocks and ASCII. The progress marks and screen reader announcement follow the same position across both editions.

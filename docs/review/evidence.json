@@ -1,0 +1,20 @@
+{
+  "contract": "../adr/0001-static-portfolio.md",
+  "targetViewports": ["320x568", "390x844", "568x320", "768x1024", "1440x900"],
+  "accessibility": {"status":"pass","evidence":"Selected axe A and AA rules reported zero violations in both modes in all three engines. Keyboard traversal and visible focus were also reviewed. Screen reader hardware testing is outside this check."},
+  "responsive": {"status":"pass","evidence":"Checked both editions at phone, landscape, tablet and desktop sizes. The touch test checks scroll width after changing mode, including 320px."},
+  "contentStates": {
+    "loading": {"status":"pass","evidence":"Delayed the portrait module, switched editions while loading and returned to a functioning Remix control. Case text is static."},
+    "empty": {"status":"not-applicable","reason":"A fixed set of stories ships inside the document. There are no filters, searches or remote feeds to return empty results."},
+    "error": {"status":"pass","evidence":"Missing route returned the branded 404 in local Wrangler, with a working home link."},
+    "partial": {"status":"pass","evidence":"Disclosures and contact worked with scripting disabled. Unavailable canvas and missing images retained the mode and contact controls."},
+    "success": {"status":"pass","evidence":"Both projects are visible at 1280×800. The ARQ link opens the current role and existing project bookmarks lead to the relevant experience."},
+    "permission": {"status":"pass","evidence":"Simulated denied localStorage. Both mode controls continued to work in memory."}
+  },
+  "renderedEvidence": [
+    {"viewport":"390x844","mode":"Enhanced","observation":"The name fits on a single line, with clear breathing room around the role and controls."},
+    {"viewport":"390x844","mode":"Lo-Fi","observation":"The binary portrait sits above the introduction. Both main links and the remix control fit above About me."},
+    {"viewport":"1440x900","mode":"Enhanced","observation":"Two-line name balances the cap portrait. Detail in the raster is concentrated away from the copy."},
+    {"viewport":"1440x900","mode":"Lo-Fi","observation":"The binary portrait sits beside the introduction. The complete About me section fits below the two columns."}
+  ]
+}

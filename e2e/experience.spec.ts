@@ -1,0 +1,330 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Use the pointer directly. Locator clicks can scroll the sticky header to
+// the centre of the viewport, changing the reading position before the click.
+async function selectMode(page: Page, name: string) {
+  const button = page.getByRole('button', { name });
+  const box = (await button.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+}
+
+test('both editions show the newest project first and both projects in full', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/#work');
+  await page.evaluate(() => document.fonts.ready);
+  for (const name of ['Enhanced', 'Lo-Fi']) {
+    await selectMode(page, name);
+    const projects = page.locator('#work article');
+    await expect(projects).toHaveCount(2);
+    await expect(projects.first()).toHaveId('payments');
+    await expect(projects.last()).toHaveId('trade-search');
+    for (const article of await projects.all()) {
+      await expect(article.locator('h3')).toBeInViewport({ ratio: 1 });
+      await expect(article.locator('p').last()).toBeInViewport({ ratio: 1 });
+    }
+  }
+});
+
+test('Remix follows the same three positions across editions and returns to the opening portrait', async ({ page }) => {
+  await page.goto('/');
+  const button = page.getByRole('button', { name: 'Remix portrait' });
+  await expect(button).toBeVisible();
+  const canvas = page.locator('canvas#render');
+  const label = page.locator('.render-name');
+  const original = await canvas.evaluateHandle((el: HTMLCanvasElement) => el.toDataURL());
+  const matchesOpening = () => canvas.evaluate((el: HTMLCanvasElement, first) => el.toDataURL() === first, original);
+  for (const [position, enhanced, manual] of [
+    ['0', 'ASCII', 'Binary'],
+    ['1', 'Scanlines', 'Blocks'],
+    ['2', 'Matrix', 'ASCII'],
+  ]) {
+    await expect(label).toHaveText(enhanced);
+    await expect(page.locator('.remix')).toHaveAttribute('data-style', position);
+    await expect(page.locator('.print')).toBeVisible({ visible: enhanced === 'Matrix' });
+    await expect(canvas).toBeVisible({ visible: enhanced !== 'Matrix' });
+    if (enhanced === 'Scanlines') expect(await matchesOpening()).toBe(false);
+    await selectMode(page, 'Lo-Fi');
+    await expect(label).toHaveText(manual);
+    await expect(page.locator('.remix')).toHaveAttribute('data-style', position);
+    await selectMode(page, 'Enhanced');
+    await expect(label).toHaveText(enhanced);
+    await button.press('Enter');
+  }
+  await expect(label).toHaveText('ASCII');
+  await expect(page.locator('.remix')).toHaveAttribute('data-style', '0');
+  await expect(canvas).toBeVisible();
+  expect(await matchesOpening()).toBe(true);
+});
+
+test('resizing keeps the chosen print and restores its detail after a mode switch', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Remix portrait' }).click();
+  const canvas = page.locator('#render');
+  await expect(canvas).toHaveJSProperty('width', 1440);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(canvas).toHaveJSProperty('width', 360);
+  await expect(page.locator('.render-name')).toHaveText('Scanlines');
+  await selectMode(page, 'Lo-Fi');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await selectMode(page, 'Enhanced');
+  await expect(canvas).toHaveJSProperty('width', 1440);
+  await expect(page.locator('.render-name')).toHaveText('Scanlines');
+});
+
+test('a failed portrait request leaves the smaller print and text remixes available', async ({ page }) => {
+  await page.route(/\/images\/dmytro(-small)?\.webp$/, (route) => route.abort());
+  const fallback = page.waitForResponse(/\/images\/headshot-560\.webp$/);
+  await page.goto('/');
+  expect((await fallback).ok()).toBe(true);
+  await expect(page.locator('.print')).toBeVisible();
+  const remix = page.getByRole('button', { name: 'Remix portrait' });
+  await expect(remix).toBeHidden();
+  await selectMode(page, 'Lo-Fi');
+  await remix.click();
+  await expect(page.locator('.render-name')).toHaveText('Blocks');
+});
+
+test('a role can be bookmarked and reopened from the URL', async ({ page }) => {
+  await page.goto('/#ubs');
+  const role = page.locator('#ubs');
+  await expect(role).toHaveJSProperty('open', true);
+  await role.locator('summary').click();
+  await expect(role).toHaveJSProperty('open', false);
+  await page.reload();
+  await expect(role).toHaveJSProperty('open', true);
+});
+
+test('following the same employer link again reopens a collapsed role', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#arq');
+  const role = page.locator('#arq');
+  await expect(role).toHaveJSProperty('open', true);
+  await role.locator('summary').click();
+  await expect(role).toHaveJSProperty('open', false);
+  await page.locator('.intro a[href="#arq"]').click();
+  await expect(role).toHaveJSProperty('open', true);
+  await expect(role.locator('p').first()).toBeInViewport();
+});
+
+test('legacy project links lead to the relevant experience', async ({ page }) => {
+  for (const [hash, role] of [['rates', 'arq'], ['streams', 'luxoft']]) {
+    await page.goto('/#' + hash);
+    const target = page.locator('#' + role);
+    await expect(target).toHaveJSProperty('open', true);
+    await expect(target.locator('summary')).toBeInViewport();
+    await expect(page.locator('nav [aria-current]')).toHaveAttribute('href', '#journey');
+  }
+});
+
+test('manual shows a text portrait and readable narrow records without font or image downloads', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Lo-Fi' }).click();
+  const assets: string[] = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'font' || /\.(webp|png|jpg)$/.test(request.url()))
+      assets.push(request.url());
+  });
+  await page.reload();
+  const overlap = await page.locator('summary').evaluateAll((rows) =>
+    rows.some((row) => {
+      const [meta, name] = Array.from(row.children).map((child) => child.getBoundingClientRect());
+      return meta.bottom > name.top && meta.right > name.left;
+    }),
+  );
+  expect(overlap).toBe(false);
+  await expect(page.locator('pre')).toBeVisible();
+  expect(assets).toEqual([]);
+});
+
+test('mode changes preserve anchors near the bottom, even where the scroll range is clamped', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, height, id] of [
+    [390, 844, 'contact'],
+    [390, 844, 'skills'],
+    [390, 844, 'streams'],
+    [768, 1024, 'golden-telecom'],
+    [1440, 1080, 'about'],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/#' + id);
+    await page.evaluate(() => document.fonts.ready);
+    for (const name of ['Lo-Fi', 'Enhanced']) {
+      await selectMode(page, name);
+      const target = page.locator('#' + id);
+      await expect(target).toBeInViewport();
+      const bounds = (await target.boundingBox())!;
+      const top = (await page.locator('header').boundingBox())!.height;
+      expect.soft(bounds.y, id + ' should clear the header in ' + name).toBeGreaterThanOrEqual(top - 1);
+      const section = ['golden-telecom', 'streams'].includes(id) ? 'journey' : id;
+      expect.soft(await page.locator('nav [aria-current]').getAttribute('href')).toBe('#' + section);
+    }
+  }
+});
+
+test('short landscape screens show the name alongside the portrait', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.goto('/');
+  await expect(page.locator('h1')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.portrait')).toBeInViewport();
+  await page.getByRole('button', { name: 'Lo-Fi' }).click();
+  await expect(page.locator('h1')).toBeInViewport({ ratio: 1 });
+});
+
+for (const [width, height] of [[320, 568], [568, 320]]) {
+  test(`project links keep their position across edition changes at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const id of ['trade-search', 'payments']) {
+      await page.goto('/#' + id);
+      await page.evaluate(() => document.fonts.ready);
+      for (const name of ['Lo-Fi', 'Enhanced']) {
+        await selectMode(page, name);
+        const article = page.locator('#' + id);
+        await expect(article.locator('h3')).toBeInViewport({ ratio: 1 });
+        const top = (await page.locator('header').boundingBox())!.height;
+        expect((await article.boundingBox())!.y).toBeGreaterThanOrEqual(top - 1);
+        await expect(page.locator('nav [aria-current]')).toHaveAttribute('href', '#work');
+      }
+    }
+  });
+}
+
+test('Back returns to the bookmarked section after the page changes height', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1440, height: 1080 });
+  await page.goto('/#work');
+  await page.locator('nav a[href="#contact"]').press('Enter');
+  await expect(page.locator('#contact')).toBeInViewport();
+  await selectMode(page, 'Lo-Fi');
+  await page.goBack();
+  await expect(page).toHaveURL(/#work$/);
+  await expect(page.locator('#payments h3')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('nav [aria-current]')).toHaveAttribute('href', '#work');
+});
+
+test('preserves reading position even when the compact edition reaches the footer', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('.all-roles').click();
+  for (const id of ['payments', 'golden-telecom']) {
+    const paragraph = page.locator('#' + id + ' p').last();
+    await paragraph.evaluate((p) => p.scrollIntoView());
+    for (const name of ['Lo-Fi', 'Enhanced']) {
+      await selectMode(page, name);
+      const header = (await page.locator('header').boundingBox())!;
+      expect((await paragraph.boundingBox())!.y).toBeGreaterThanOrEqual(header.height - 1);
+      await expect(paragraph).toBeInViewport({ ratio: 1 });
+    }
+  }
+});
+
+test('reload restores an old bookmark after the expanded timeline shrinks', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#journey');
+  await page.locator('.all-roles').click();
+  await page.goto('/#streams');
+  await expect(page.locator('#luxoft summary')).toBeInViewport();
+  await page.reload();
+  await expect(page.locator('#luxoft summary')).toBeInViewport();
+  await expect(page.locator('#luxoft p').filter({ hasText: 'price subscriptions' })).toBeInViewport();
+});
+
+test('switching before the portrait module arrives cannot break Remix', async ({ page }) => {
+  let release!: () => void;
+  const delayed = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/portrait-.*js$/, async (route) => {
+    await delayed;
+    await route.continue();
+  });
+  const loaded = page.waitForResponse(/portrait-.*js$/);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.print')).toBeHidden();
+  await page.getByRole('button', { name: 'Lo-Fi' }).click();
+  release();
+  await loaded;
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('button', { name: 'Enhanced' }).click();
+  await expect(page.getByRole('button', { name: 'Remix portrait' })).toBeVisible();
+  await expect(page.locator('#render')).toBeVisible();
+  await expect(page.locator('.render-name')).toHaveText('ASCII');
+});
+
+test('Lo-Fi can remix the portrait with text alone when canvas is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto('/');
+  await expect(page.locator('.print')).toBeVisible();
+  await page.getByRole('button', { name: 'Lo-Fi' }).click();
+  const face = page.locator('pre');
+  const original = await face.textContent();
+  const remix = page.getByRole('button', { name: 'Remix portrait' });
+  await expect(page.locator('.render-name')).toHaveText('Binary');
+  await remix.click();
+  await expect(page.locator('.render-name')).toHaveText('Blocks');
+  await expect(face).not.toHaveText(original!);
+  await remix.click();
+  await expect(page.locator('.render-name')).toHaveText('ASCII');
+  await remix.click();
+  await expect(page.locator('.render-name')).toHaveText('Binary');
+  await expect(face).toHaveText(original!);
+});
+
+test('audio is generated only for intentional actions while sound is enabled', async ({ page }) => {
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    const played: number[] = [];
+    Object.assign(window, { played });
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      const samples = this.buffer?.getChannelData(0) ?? [];
+      played.push(Math.max(...samples.map(Math.abs)));
+      return start.apply(this, args);
+    };
+  });
+  const samples = () => page.evaluate(() => Reflect.get(window, 'played') as number[]);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Lo-Fi' }).click();
+  expect(await samples()).toEqual([]);
+  await page.getByRole('button', { name: /sound/i }).click();
+  await expect.poll(samples).toHaveLength(1);
+  const [peak] = await samples();
+  expect(peak).toBeGreaterThan(0);
+  expect(peak).toBeLessThan(0.25);
+  await page.getByRole('button', { name: /sound/i }).click();
+  await page.getByRole('button', { name: 'Enhanced' }).click();
+  expect(await samples()).toHaveLength(1);
+});
+
+test('a suspended output cannot replay a backlog of clicks', async ({ page }) => {
+  await page.addInitScript(() => {
+    const disconnect = AudioBufferSourceNode.prototype.disconnect;
+    Object.defineProperty(AudioContext.prototype, 'state', { get: () => 'suspended' });
+    AudioContext.prototype.resume = () => new Promise<void>(() => {});
+    AudioBufferSourceNode.prototype.disconnect = function () {
+      if (this.buffer) Object.assign(window, { discarded: true });
+      Reflect.apply(disconnect, this, []);
+    };
+  });
+  await page.goto('/');
+  await page.locator('#sound').click();
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, 'discarded'))).toBe(true);
+});
+
+test('desktop Lo-Fi keeps the portrait clear of its controls', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Lo-Fi' }).click();
+  const pre = (await page.locator('pre').boundingBox())!;
+  const button = (await page.getByRole('button', { name: 'Remix portrait' }).boundingBox())!;
+  expect(pre.y + pre.height).toBeLessThanOrEqual(button.y);
+});

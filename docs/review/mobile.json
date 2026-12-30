@@ -1,0 +1,75 @@
+{
+  "url": "http://127.0.0.1:4173/",
+  "chromium": "161.0.8219.4",
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "deviceScaleFactor": 2,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "conditions": {
+    "cpuSlowdown": 4,
+    "latencyMs": 150,
+    "downKbps": 1600,
+    "upKbps": 750
+  },
+  "runs": [
+    {
+      "mode": "enhanced",
+      "requests": 8,
+      "encodedBytes": 170048,
+      "fcpMs": 444,
+      "lcpMs": 444,
+      "cls": 0.0011365481551777064,
+      "firstInputToPaintMs": 16
+    },
+    {
+      "mode": "lofi",
+      "requests": 4,
+      "encodedBytes": 16146,
+      "fcpMs": 456,
+      "lcpMs": 456,
+      "cls": 0,
+      "firstInputToPaintMs": 16
+    },
+    {
+      "mode": "enhanced",
+      "requests": 8,
+      "encodedBytes": 170048,
+      "fcpMs": 440,
+      "lcpMs": 440,
+      "cls": 0.0011365481551777064,
+      "firstInputToPaintMs": 16
+    },
+    {
+      "mode": "lofi",
+      "requests": 4,
+      "encodedBytes": 16146,
+      "fcpMs": 456,
+      "lcpMs": 456,
+      "cls": 0,
+      "firstInputToPaintMs": 16
+    },
+    {
+      "mode": "enhanced",
+      "requests": 8,
+      "encodedBytes": 170048,
+      "fcpMs": 444,
+      "lcpMs": 444,
+      "cls": 0.0011365481551777064,
+      "firstInputToPaintMs": 16
+    },
+    {
+      "mode": "lofi",
+      "requests": 4,
+      "encodedBytes": 16146,
+      "fcpMs": 460,
+      "lcpMs": 460,
+      "cls": 0,
+      "firstInputToPaintMs": 16
+    }
+  ]
+}

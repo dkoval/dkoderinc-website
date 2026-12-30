@@ -1,0 +1,30 @@
+# 0001 · One static document with optional rendering
+
+Accepted on 29 December 2026 for the 2027 redesign.
+
+## Context and decision
+
+Dmytro combines technical direction with hands-on engineering. Readers can see his role and the design decisions behind live trade search at UBS and treasury payments at ARQ before opening the career timeline. Both editions need the same facts, stable URLs, quick first paint and no entry sequence.
+
+Use Vite to assemble semantic HTML at build time. Keep TypeScript for focused behavior and use native fragment navigation, links and disclosure. The browser handles history. Both projects remain visible, and the career entries retain their expanded state during a mode change. The script aligns the current reading target again after the layout changes. Local storage remembers mode and sound if available.
+
+## Alternatives and trade-offs
+
+| Option | Benefit | Cost |
+| --- | --- | --- |
+| Retain React terminal | Mature command handlers and old tests | Client rendering and invisible content during startup, duplicate command variations and a simulation visitors need to learn |
+| Add server rendering or a content backend | Useful for frequent multi-author updates | Runtime and publishing complexity for infrequent personal edits |
+| Interactive 3D scene | Spatial exploration and lighting | Extra GPU, mobile battery and fallback work for an identity built from flat glyphs |
+| Static HTML plus canvas | One source, native reading without scripting, static edge delivery | HTML is hand-authored and artwork updates include a text rendition |
+
+The old terminal component tests went with the retired UI. Browser tests cover the replacement’s real DOM, controls and preference behavior. Development tools stay outside the deployed bundle. No analytics, cookies, external font connections or visitors’ financial data.
+
+## Design system
+
+- **Color.** Pine black `#060a09`, paper `#f0f5f2`, secondary text `#aab8b2`, phosphor `#79ffbb`. The manual uses a softer green `#a5e8a7`. Current and selected states pair color with a dot, outline, underline or text.
+- **Type.** Variable Geist provides compact name and section typography. Monaspace Neon carries prompts, labels and dates. The manual uses the system monospace stack and an 88-character maximum measure. The green cursor and pixel DK mark tie both editions to the original.
+- **Composition.** A wide split at the opening gives way to a sticky section label and readable detail column. Labels align with the content as the reader moves down. The main container caps at 1320px. Narrow screens stack art and copy. A short landscape layout pairs them again. A menu replaces the full navigation below 961px.
+- **Interaction.** About links directly to the two selected projects and the public ARQ USDs reserves page. Each project explains one engineering decision. An earlier version gave two diagrams more prominence than the technical lead role. Removing them keeps both stories visible at desktop sizes and avoids extra controls on mobile. Native disclosures reveal the career details. Experience also offers one control to expand every role. Old project links now open the relevant role. Mode switching tracks the current article or paragraph and remembers the reader’s place if the shorter edition reaches the footer.
+- **Artwork.** Enhanced opens with ASCII, moves to Scanlines and ends with the Matrix print. The renderer averages 4×4 samples per cell of a 180×180 grid. It blends finer detail from the same print around the eyes so each reflection stays distinct from the eyelid. A faint underprint preserves facial contours between glyphs. Scanlines vary in thickness and brightness. At fewer than three device pixels per row the renderer pairs scanlines and filters the image to prevent banding. A pointer deposits finite trails that expire in 860ms. Lo-Fi moves from binary through blocks to ASCII using nine shades of text on a 112×60 grid. Both editions share the same position when switching.
+- **Motion and feedback.** Short state changes, 240ms detail reveals and 280ms image transitions. Reduced motion keeps the states and suppresses travel, trails and fades. No automatic soundtrack. A 105ms decaying waveform combines a switch body, a second resonance and a brief noise impulse. Sound is off by default. The stored opt-in still needs a control interaction before playback.
+- **Boundaries.** Text and links survive script or graphics failure. With JavaScript disabled, the preference controls and bulk expander are absent. Both project articles and individual role disclosures remain available. An unsupported canvas leaves the static print. A cold manual load avoids portrait bitmaps, the graphics module and web fonts. It cannot undo bytes already fetched before a switch.

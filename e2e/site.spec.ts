@@ -1,0 +1,253 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const mode = (page: Page, name: 'Enhanced' | 'Lo-Fi') => page.getByRole('button', { name });
+const contact = (page: Page) => page.locator('#contact').getByRole('link', { name: 'Email', exact: true });
+
+test('presents the site identity, metadata and working links immediately', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  page.on('response', (r) => {
+    if (r.status() >= 400) errors.push(r.url());
+  });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: /Dmytro Koval/i })).toBeInViewport();
+  await expect(page).toHaveTitle(/Dmytro Koval/i);
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /^https:\/\/dkoderinc\.com\/?$/);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Dmytro Koval/);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /\S/);
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary');
+  await expect(page.locator('meta[property^="og:image"], meta[name^="twitter:image"]')).toHaveCount(0);
+  const schema = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').first().textContent())!,
+  );
+  expect(JSON.stringify(schema)).toContain('"Person"');
+  const portrait = await page.request.get(new URL(schema.image).pathname);
+  expect(portrait.headers()['content-type']).toMatch(/^image\//);
+  const profile = page.getByRole('link', { name: 'X', exact: true });
+  await expect(profile).toHaveAttribute('href', 'https://x.com/dkovalbuzz');
+  expect(schema.sameAs).toContain(await profile.getAttribute('href'));
+  const channels = ['GitHub', 'LinkedIn', 'Email'];
+  await expect(page.locator('.social a')).toHaveText(channels);
+  const contactLinks = page.locator('#contact a');
+  await expect(contactLinks).toHaveText([...channels, 'X']);
+  const colors = await contactLinks.evaluateAll((links) => links.map((link) => getComputedStyle(link).color));
+  expect(new Set(colors).size).toBe(1);
+  await expect(contact(page)).toBeVisible();
+  await expect(contact(page)).toHaveAttribute('href', 'mailto:dkoderinc@gmail.com');
+  await expect(page.locator('a[href^="https://github.com/"]').first()).toBeVisible();
+  const broken = await page
+    .locator('a[href^="#"]')
+    .evaluateAll((links) =>
+      links
+        .map((link) => link.getAttribute('href')!)
+        .filter((hash) => !document.getElementById(hash.slice(1))),
+    );
+  expect(broken).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('opens with a profile that links to the two featured projects', async ({ page }) => {
+  await page.goto('/#about');
+  const ids = ['home', 'about', 'work', 'journey', 'skills', 'contact'];
+  expect(await page.locator('main > section').evaluateAll((items) => items.map((el) => el.id))).toEqual(ids);
+  expect(await page.locator('nav a').evaluateAll((items) => items.map((el) => el.getAttribute('href'))))
+    .toEqual(ids.map((id) => '#' + id));
+  await expect(page.locator('#about').getByRole('link', { name: 'ARQ USDs' }))
+    .toHaveAttribute('href', 'https://reserves.bridge.xyz/usds_arq');
+  expect((await page.locator('main').textContent())!.match(/Glia/g)).toHaveLength(1);
+  await expect(page.locator('#glia summary')).toContainText('Glia');
+  const projectIds = await page.locator('#work article').evaluateAll((items) => items.map((el) => el.id));
+  const aboutLinks = page.locator('#about a[href^="#"]');
+  expect(await aboutLinks.evaluateAll((items) => items.map((el) => el.getAttribute('href'))))
+    .toEqual(projectIds.map((id) => '#' + id));
+  for (const id of projectIds) {
+    await page.locator(`#about a[href="#${id}"]`).click();
+    await expect(page.locator('#' + id + ' h3')).toBeInViewport();
+    await page.goBack();
+    await expect(page.locator('#about')).toBeInViewport();
+  }
+});
+
+test('opens every role, preserves that choice across modes and reflects individual changes', async ({ page }) => {
+  await page.goto('/#journey');
+  const all = page.locator('.all-roles');
+  const open = page.locator('#roles details[open]');
+  await all.press('Enter');
+  await expect(open).toHaveCount(7);
+  await expect(all).toHaveAttribute('aria-expanded', 'true');
+  await mode(page, 'Lo-Fi').click();
+  await expect(open).toHaveCount(7);
+  await page.locator('#glia summary').click();
+  await expect(all).toHaveText('Expand all roles');
+  await expect(open).toHaveCount(6);
+  await all.click();
+  await expect(open).toHaveCount(7);
+  await all.click();
+  await expect(open).toHaveCount(0);
+  await expect(all).toBeInViewport();
+});
+
+test('switches modes without losing the expanded role or its location', async ({ page }) => {
+  await page.goto('/#arq');
+  await expect(mode(page, 'Enhanced')).toHaveAttribute('aria-pressed', 'true');
+  const story = page.locator('#arq');
+  await expect(story).toHaveJSProperty('open', true);
+  await mode(page, 'Lo-Fi').click();
+  await expect(page).toHaveURL(/#arq$/);
+  await expect(story).toHaveJSProperty('open', true);
+  await expect(story).toBeInViewport();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'lofi');
+  await expect(mode(page, 'Lo-Fi')).toHaveAttribute('aria-pressed', 'true');
+  await mode(page, 'Enhanced').click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'enhanced');
+});
+
+test('keeps sound off until selected and remembers both settings', async ({ page }) => {
+  const sound = page.getByRole('button', { name: /sound/i });
+  const media: string[] = [];
+  page.on('request', (r) => {
+    if (r.resourceType() === 'media') media.push(r.url());
+  });
+  await page.goto('/');
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  expect(media).toEqual([]);
+  await sound.click();
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  await mode(page, 'Lo-Fi').click();
+  await sound.click();
+  await page.reload();
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('honors direct links, keyboard disclosure and browser history', async ({ page }) => {
+  await page.goto('/#journey');
+  await expect(page.locator('#journey')).toBeInViewport();
+  const detail = page.locator('#journey details').first();
+  const wasOpen = await detail.evaluate((el) => el.hasAttribute('open'));
+  await detail.locator('summary').press('Enter');
+  await expect(detail).toHaveJSProperty('open', !wasOpen);
+  const about = page.locator('nav a[href="#about"]').first();
+  await about.press('Enter');
+  await expect(page).toHaveURL(/#about$/);
+  await expect(page.locator('#about')).toBeInViewport();
+  await page.goBack();
+  await expect(page).toHaveURL(/#journey$/);
+  await expect(page.locator('#journey')).toBeInViewport();
+  await page.goForward();
+  await expect(page.locator('#about')).toBeInViewport();
+});
+
+test('keeps preferences usable when storage is denied', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Storage unavailable', 'SecurityError');
+      },
+    });
+  });
+  await page.goto('/');
+  await mode(page, 'Lo-Fi').click();
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'lofi');
+  await mode(page, 'Enhanced').click();
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'enhanced');
+  expect(errors).toEqual([]);
+});
+
+test('offers static content with reduced motion and unavailable graphics', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.route(/\.(webp|avif|png|jpe?g)$/, (route) => route.abort());
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+  await expect(contact(page)).toBeVisible();
+  for (const name of ['Lo-Fi', 'Enhanced'] as const) {
+    await mode(page, name).click();
+    await expect(mode(page, name)).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      await page.evaluate(() =>
+        document
+          .getAnimations()
+          .some(
+            (animation) =>
+              animation.playState === 'running' && animation.effect?.getTiming().iterations === Infinity,
+          ),
+      ),
+    ).toBe(false);
+  }
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('reads and expands stories and finds contact information', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    for (const id of ['trade-search', 'payments']) {
+      await expect(page.locator('#' + id + ' p').first()).toBeVisible();
+    }
+    for (const id of ['ubs', 'glia']) {
+      const detail = page.locator('#' + id);
+      await expect(detail.locator('p').first()).toBeHidden();
+      await detail.locator('summary').click();
+      await expect(detail.locator('p').first()).toBeVisible();
+    }
+    await expect(contact(page)).toBeVisible();
+  });
+});
+
+test.describe('touch', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 568 } });
+  test('reaches contact via the mobile menu and fits portrait and landscape screens', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /menu/i }).tap();
+    await page.locator('nav a[href="#contact"]').first().tap();
+    await expect(contact(page)).toBeInViewport();
+    for (const [width, height] of [
+      [320, 568],
+      [568, 320],
+      [390, 844],
+      [768, 1024],
+      [1024, 768],
+    ]) {
+      await page.setViewportSize({ width, height });
+      for (const name of ['Lo-Fi', 'Enhanced'] as const) {
+        await mode(page, name).tap();
+        await expect(mode(page, name)).toHaveAttribute('aria-pressed', 'true');
+        await expect(page).toHaveURL(/#contact$/);
+        const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+        expect(contentWidth, `${name} at ${width}×${height}`).toBeLessThanOrEqual(width);
+      }
+    }
+  });
+});
+
+test('checks WCAG A and AA rules in both modes and open stories', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  for (const detail of await page.locator('details').all()) {
+    if (!(await detail.evaluate((el) => el.hasAttribute('open')))) await detail.locator('summary').click();
+  }
+  for (const name of ['Enhanced', 'Lo-Fi'] as const) {
+    await mode(page, name).click();
+    await expect(mode(page, name)).toHaveAttribute('aria-pressed', 'true');
+    const result = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    const violations = result.violations.map(({ id, nodes }) => [
+      id,
+      nodes.map((node) => [node.target, node.failureSummary]),
+    ]);
+    expect.soft(violations, name).toEqual([]);
+  }
+});
