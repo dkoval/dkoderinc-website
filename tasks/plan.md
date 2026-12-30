@@ -87,3 +87,8 @@ The portal and mobile payments API at Infopulse were separate projects. Project 
 
 - [x] Remove GitLab CI. Replace Tooling with Testing and AI coding tools. Pair Testcontainers with WireMock from the supporting CV materials. Include Codex alongside Claude Code and name skills, subagents and MCP integrations. Check both modes at seven sizes from 320 to 1440 pixels. Tighten the mobile spacing so the Skills bookmark shows all eight rows at 390 × 844.
 - [x] After review, remove the Testing row to keep Expertise focused on broader capabilities. Leave Backend and AI coding tools unchanged. Restore the original mobile spacing. All seven rows fit at the Skills bookmark at 390 × 844 in both modes.
+
+## Remix portrait · 30 December 2026
+
+- [x] Reorder both sequences to 2 → 3 → 1. Keep the two editions at the same position and preserve the original artwork. Check the opening frame, progress marks, keyboard and touch wraparound. Prevent the static print from flashing during startup and retain it if rendering fails.
+- [x] Account for late font loading when restoring bookmarks. Twelve fresh Firefox sessions retained Contact across mode switches. All 87 browser tests, 28 screenshots and two visitor journeys passed. Record the separate canvas timings in the review report.

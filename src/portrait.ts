@@ -7,30 +7,39 @@ const ink = '#84ffbc';
 const letters = '01/|{}*:+=-<>.DK';
 let source: HTMLImageElement | undefined;
 
-export function mount(ready: (draw: (style: number) => void) => void) {
-  if (source || !render.getContext('2d') || !rain.getContext('2d')) return;
+type RenderStyle = 'ASCII' | 'Scanlines';
+type PortraitStyle = RenderStyle | 'Matrix';
+export type DrawPortrait = (style: PortraitStyle) => void;
+
+export function mount(ready: (draw?: DrawPortrait) => void) {
+  if (source) return;
+  if (!render.getContext('2d') || !rain.getContext('2d')) return ready();
   source = new Image();
   source.onload = () => {
-    let draw: ReturnType<typeof makeRenderer> | undefined;
-    let current = 0;
+    let draw: ReturnType<typeof makeRenderer>;
+    try {
+      draw = makeRenderer(source!);
+    } catch {
+      // Some browsers allow canvas drawing but block reading the source pixels.
+      return ready();
+    }
+    let current: PortraitStyle | undefined;
     ready((mode) => {
       if (mode === current) return;
-      current = mode;
-      render.hidden = !mode;
-      print.hidden = !!mode;
-      if (mode) {
-        draw ??= makeRenderer(source!);
-        draw(mode);
-      }
-      if (!reduced.matches) {
+      if (mode !== 'Matrix') draw(mode);
+      render.hidden = mode === 'Matrix';
+      print.hidden = mode !== 'Matrix';
+      if (current && !reduced.matches) {
         portrait.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 280 });
       }
+      current = mode;
     });
     addRain();
   };
   source.onerror = () => {
     print.style.backgroundImage = 'url(/images/headshot-560.webp)';
     print.classList.add('fallback');
+    ready();
   };
   source.src = getComputedStyle(print).backgroundImage.slice(5, -2);
 }
@@ -59,13 +68,13 @@ function makeRenderer(image: HTMLImageElement) {
   const ctx = render.getContext('2d')!;
   ctx.font = 'bold 15px monospace';
   const chars = '.:=+xok0%W#@';
-  return (mode: number) => {
+  return (mode: RenderStyle) => {
     ctx.clearRect(0, 0, 1440, 1440);
-    ctx.fillStyle = mode === 1 ? ink : '#abffda';
-    for (let y = 0; y < 180; y += mode === 1 ? 2 : 1) {
+    ctx.fillStyle = mode === 'ASCII' ? ink : '#abffda';
+    for (let y = 0; y < 180; y += mode === 'ASCII' ? 2 : 1) {
       for (let x = 0; x < 180; x++) {
         const value = tones[y * 180 + x];
-        if (mode === 1) {
+        if (mode === 'ASCII') {
           const light = (value + tones[(y + 1) * 180 + x]) / 2;
           if (light < 0.018) continue;
           // A dim cell behind the glyph preserves tone on small displays,

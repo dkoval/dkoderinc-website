@@ -33,18 +33,20 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     const remix = page.getByRole('button', { name: 'Remix portrait' });
     await expect(remix).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    for (const [mode, selector, styles] of [
-      ['Enhanced', '.portrait', ['ASCII', 'Scanlines']],
-      ['Lo-Fi', '.ascii', ['Binary', 'Blocks']],
+    for (const [mode, selector, [opening, ...next]] of [
+      ['Enhanced', '.portrait', ['ASCII', 'Scanlines', 'Matrix']],
+      ['Lo-Fi', '.ascii', ['Binary', 'Blocks', 'ASCII']],
     ] as const) {
       await page.getByRole('button', { name: mode }).click();
       await page.mouse.move(0, 0);
-      for (const name of styles) {
+      await expect(page.locator('.render-name')).toHaveText(opening);
+      // Capture every print with the same keyboard focus, including wraparound.
+      for (const name of [...next, opening]) {
         await remix.press('Enter');
         await expect(page.locator('.render-name')).toHaveText(name);
-        await expect(page.locator(selector)).toHaveScreenshot(`${name}-${width}.png`);
+        const artwork = mode === 'Lo-Fi' && name === 'ASCII' ? 'Lo-Fi-ASCII' : name;
+        await expect(page.locator(selector)).toHaveScreenshot(`${artwork}-${width}.png`);
       }
-      await remix.press('Enter');
     }
   });
 }

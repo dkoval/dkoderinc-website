@@ -1,4 +1,5 @@
 import { initSound } from './sound';
+import type { DrawPortrait } from './portrait';
 
 const root = document.documentElement;
 const menu = document.querySelector<HTMLButtonElement>('#menu')!;
@@ -87,27 +88,36 @@ function openTarget() {
   highlight();
 }
 window.addEventListener('hashchange', () => requestAnimationFrame(openTarget));
-window.addEventListener('pageshow', () => requestAnimationFrame(openTarget));
+// A late font swap can move the end of the page away from a Contact bookmark.
+window.addEventListener('pageshow', async () => {
+  await document.fonts.ready;
+  requestAnimationFrame(openTarget);
+});
 
 const remix = document.querySelector<HTMLElement>('.remix')!;
 const ascii = document.querySelector<HTMLElement>('.ascii')!;
 const original = ascii.textContent!;
 const tones = ' .:-=+tioxwk0Z8W%#@';
-const palettes = [tones, ' 100110100111010100', ' ░░░░▒▒▒▒▓▓▓▓▓█████'];
-let style = 0;
-let drawPortrait: ((style: number) => void) | undefined;
+const portraits = [
+  { enhanced: 'ASCII', lofi: 'Binary', palette: ' 100110100111010100' },
+  { enhanced: 'Scanlines', lofi: 'Blocks', palette: ' ░░░░▒▒▒▒▓▓▓▓▓█████' },
+  { enhanced: 'Matrix', lofi: 'ASCII', palette: tones },
+] as const;
+let position = 0;
+let drawPortrait: DrawPortrait | undefined;
 
 // One text layer per pair of tones keeps the binary and block prints shaded
 // without adding thousands of elements. Spaces keep all nine layers in register.
 function typesetPortrait() {
-  ascii.dataset.style = String(style);
+  const { lofi, palette } = portraits[position];
+  ascii.dataset.style = lofi;
   const layers = Array.from({ length: 9 }, (_, i) => {
     const layer = document.createElement('span');
     const tone = (i + 1) / 9;
-    layer.style.opacity = String(style === 0 ? tone ** 0.78 : tone);
+    layer.style.opacity = String(lofi === 'ASCII' ? tone ** 0.78 : tone);
     layer.textContent = original.replace(/\S/g, (glyph) => {
       const level = tones.indexOf(glyph);
-      return Math.ceil(level / 2) === i + 1 ? palettes[style][level] : ' ';
+      return Math.ceil(level / 2) === i + 1 ? palette[level] : ' ';
     });
     return layer;
   });
@@ -116,17 +126,23 @@ function typesetPortrait() {
 
 function renderPortrait() {
   const manual = root.dataset.mode === 'lofi';
+  const { enhanced, lofi } = portraits[position];
   remix.hidden = !manual && !drawPortrait;
-  remix.dataset.style = String(style);
-  const names = manual ? ['ASCII', 'Binary', 'Blocks'] : ['Matrix', 'ASCII', 'Scanlines'];
-  remix.querySelector('.render-name')!.textContent = names[style];
+  remix.dataset.style = String(position);
+  remix.querySelector('.render-name')!.textContent = manual ? lofi : enhanced;
   if (manual) typesetPortrait();
-  else drawPortrait?.(style);
+  else drawPortrait?.(enhanced);
 }
 remix.querySelector('button')!.onclick = () => {
-  style = (style + 1) % 3;
+  position = (position + 1) % portraits.length;
   renderPortrait();
 };
+
+function portraitReady(draw?: DrawPortrait) {
+  drawPortrait = draw;
+  root.classList.remove('portrait-pending');
+  renderPortrait();
+}
 
 function updateMode() {
   const mode = root.dataset.mode;
@@ -135,15 +151,9 @@ function updateMode() {
   if (mode === 'enhanced' && !drawPortrait) {
     import('./portrait')
       .then(({ mount }) => {
-        if (root.dataset.mode === 'enhanced')
-          mount((draw) => {
-            drawPortrait = draw;
-            renderPortrait();
-          });
+        if (root.dataset.mode === 'enhanced') mount(portraitReady);
       })
-      .catch(() => {
-        // The static print remains visible if the optional chunk is unavailable.
-      });
+      .catch(() => portraitReady());
   }
 }
 

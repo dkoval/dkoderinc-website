@@ -32,6 +32,12 @@
       }
     </script>
     <script>
+      // Keep the final print from flashing before the opening remix is ready.
+      const classes = document.documentElement.classList
+      classes.add('portrait-pending')
+      addEventListener('load', () => {
+        if (!classes.contains('interactive')) classes.remove('portrait-pending')
+      })
       try {
         if (localStorage.getItem('dkoder-mode') === 'lofi') document.documentElement.dataset.mode = 'lofi'
       } catch {}
@@ -171,7 +177,7 @@
               <button aria-label="Remix portrait" title="Remix portrait">
                 <svg aria-hidden="true"><use href="#shuffle"/></svg> Remix portrait
               </button>
-              <span class="render-name" aria-live="polite">Matrix</span>
+              <span class="render-name" aria-live="polite">ASCII</span>
               <span class="ticks" aria-hidden="true"><i></i><i></i><i></i></span>
             </div>
           </div>

@@ -26,19 +26,35 @@ test('both editions show the newest project first and both projects in full', as
   }
 });
 
-test('the portrait can be re-rendered with a keyboard and restored', async ({ page }) => {
+test('Remix follows the same three positions across editions and returns to the opening portrait', async ({ page }) => {
   await page.goto('/');
   const button = page.getByRole('button', { name: 'Remix portrait' });
-  await button.focus({ timeout: 2000 });
-  const image = page.locator('.portrait');
-  const original = await image.screenshot({ animations: 'disabled' });
-  await page.keyboard.press('Enter');
-  await expect(page.getByText('ASCII', { exact: true })).toBeVisible();
-  expect(await image.screenshot({ animations: 'disabled' })).not.toEqual(original);
-  await page.keyboard.press('Enter');
-  await expect(page.getByText('Scanlines', { exact: true })).toBeVisible();
-  await page.keyboard.press('Enter');
-  await expect(page.getByText('Matrix', { exact: true })).toBeVisible();
+  await expect(button).toBeVisible();
+  const canvas = page.locator('canvas#render');
+  const label = page.locator('.render-name');
+  const original = await canvas.evaluateHandle((el: HTMLCanvasElement) => el.toDataURL());
+  const matchesOpening = () => canvas.evaluate((el: HTMLCanvasElement, first) => el.toDataURL() === first, original);
+  for (const [position, enhanced, manual] of [
+    ['0', 'ASCII', 'Binary'],
+    ['1', 'Scanlines', 'Blocks'],
+    ['2', 'Matrix', 'ASCII'],
+  ]) {
+    await expect(label).toHaveText(enhanced);
+    await expect(page.locator('.remix')).toHaveAttribute('data-style', position);
+    await expect(page.locator('.print')).toBeVisible({ visible: enhanced === 'Matrix' });
+    await expect(canvas).toBeVisible({ visible: enhanced !== 'Matrix' });
+    if (enhanced === 'Scanlines') expect(await matchesOpening()).toBe(false);
+    await selectMode(page, 'Lo-Fi');
+    await expect(label).toHaveText(manual);
+    await expect(page.locator('.remix')).toHaveAttribute('data-style', position);
+    await selectMode(page, 'Enhanced');
+    await expect(label).toHaveText(enhanced);
+    await button.press('Enter');
+  }
+  await expect(label).toHaveText('ASCII');
+  await expect(page.locator('.remix')).toHaveAttribute('data-style', '0');
+  await expect(canvas).toBeVisible();
+  expect(await matchesOpening()).toBe(true);
 });
 
 test('a role can be bookmarked and reopened from the URL', async ({ page }) => {
@@ -203,12 +219,15 @@ test('switching before the portrait module arrives cannot break Remix', async ({
   });
   const loaded = page.waitForResponse(/portrait-.*js$/);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.print')).toBeHidden();
   await page.getByRole('button', { name: 'Lo-Fi' }).click();
   release();
   await loaded;
   await page.waitForLoadState('networkidle');
   await page.getByRole('button', { name: 'Enhanced' }).click();
   await expect(page.getByRole('button', { name: 'Remix portrait' })).toBeVisible();
+  await expect(page.locator('#render')).toBeVisible();
+  await expect(page.locator('.render-name')).toHaveText('ASCII');
 });
 
 test('Lo-Fi can remix the portrait with text alone when canvas is unavailable', async ({ page }) => {
@@ -216,14 +235,19 @@ test('Lo-Fi can remix the portrait with text alone when canvas is unavailable', 
     HTMLCanvasElement.prototype.getContext = () => null;
   });
   await page.goto('/');
+  await expect(page.locator('.print')).toBeVisible();
   await page.getByRole('button', { name: 'Lo-Fi' }).click();
   const face = page.locator('pre');
   const original = await face.textContent();
   const remix = page.getByRole('button', { name: 'Remix portrait' });
+  await expect(page.locator('.render-name')).toHaveText('Binary');
   await remix.click();
+  await expect(page.locator('.render-name')).toHaveText('Blocks');
   await expect(face).not.toHaveText(original!);
   await remix.click();
+  await expect(page.locator('.render-name')).toHaveText('ASCII');
   await remix.click();
+  await expect(page.locator('.render-name')).toHaveText('Binary');
   await expect(face).toHaveText(original!);
 });
 

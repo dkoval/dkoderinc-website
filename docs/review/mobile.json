@@ -20,56 +20,56 @@
     {
       "mode": "enhanced",
       "requests": 8,
-      "encodedBytes": 163058,
-      "fcpMs": 440,
-      "lcpMs": 1324,
+      "encodedBytes": 163845,
+      "fcpMs": 444,
+      "lcpMs": 444,
       "cls": 0.001155791900854624,
-      "firstInputToPaintMs": 16
+      "firstInputToPaintMs": 32
     },
     {
       "mode": "lofi",
       "requests": 4,
-      "encodedBytes": 15514,
-      "fcpMs": 420,
-      "lcpMs": 448,
+      "encodedBytes": 16267,
+      "fcpMs": 424,
+      "lcpMs": 456,
       "cls": 0,
       "firstInputToPaintMs": 16
     },
     {
       "mode": "enhanced",
       "requests": 8,
-      "encodedBytes": 163058,
-      "fcpMs": 440,
-      "lcpMs": 1324,
+      "encodedBytes": 163845,
+      "fcpMs": 460,
+      "lcpMs": 460,
       "cls": 0.001155791900854624,
-      "firstInputToPaintMs": 16
+      "firstInputToPaintMs": 8
     },
     {
       "mode": "lofi",
       "requests": 4,
-      "encodedBytes": 15514,
-      "fcpMs": 452,
-      "lcpMs": 452,
+      "encodedBytes": 16267,
+      "fcpMs": 460,
+      "lcpMs": 460,
       "cls": 0,
       "firstInputToPaintMs": 16
     },
     {
       "mode": "enhanced",
       "requests": 8,
-      "encodedBytes": 163058,
-      "fcpMs": 448,
-      "lcpMs": 1340,
-      "cls": 0.001155791900854624,
-      "firstInputToPaintMs": 16
-    },
-    {
-      "mode": "lofi",
-      "requests": 4,
-      "encodedBytes": 15514,
+      "encodedBytes": 163845,
       "fcpMs": 440,
       "lcpMs": 440,
+      "cls": 0.001155791900854624,
+      "firstInputToPaintMs": 16
+    },
+    {
+      "mode": "lofi",
+      "requests": 4,
+      "encodedBytes": 16267,
+      "fcpMs": 456,
+      "lcpMs": 456,
       "cls": 0,
-      "firstInputToPaintMs": 8
+      "firstInputToPaintMs": 16
     }
   ]
 }
