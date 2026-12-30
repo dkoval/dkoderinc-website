@@ -96,3 +96,4 @@ The portal and mobile payments API at Infopulse were separate projects. Project 
 ## Opening line · 30 December 2026
 
 - [x] Compare five lines in both editions. Choose “Software is my craft” to introduce Dmytro’s approach to engineering. The next sentence describes what he builds. Keep the current position in Experience, search metadata and the share card.
+- [x] Follow the headline with “I design and build distributed systems that last.” Use the same sentence in the social preview description and keep the ARQ line unchanged.
