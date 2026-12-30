@@ -71,3 +71,4 @@ The portal and mobile payments API at Infopulse were separate projects. Project 
 ## ARQ team clarification · 30 December 2026
 
 - [x] Use Dmytro’s correction as the source for the team name, Finance. Update About, Selected Work and Experience together. Describe treasury, invoice payment automation, the ledger and reconciliation as team responsibilities. Credit Dmytro for the USDs integration and his contributions to exchange rates and accounting, and credit the payout migration to the team.
+- [x] Match Selected Work to the timeline’s newest-first order. Show ARQ before UBS Neo FX in both editions and preserve both project bookmarks.

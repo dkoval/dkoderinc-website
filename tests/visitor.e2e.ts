@@ -12,7 +12,7 @@ test.describe('A visitor follows Dmytro’s work', () => {
 
   test('the main work link reaches the two projects without extra clicks', async ({ screen }) => {
     await screen.getByRole('link', 'Explore work').tap();
-    await expect(screen.getByText('Streaming search for trades and orders')).toBeVisible();
     await expect(screen.getByText('One API for treasury payouts')).toBeVisible();
+    await expect(screen.getByText('Streaming search for trades and orders')).toBeVisible();
   });
 });

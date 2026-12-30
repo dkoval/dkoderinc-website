@@ -9,7 +9,7 @@ async function selectMode(page: Page, name: string) {
   await expect(button).toHaveAttribute('aria-pressed', 'true');
 }
 
-test('both projects are readable without interaction in either edition', async ({ page }) => {
+test('both editions show the newest project first and both projects in full', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/#work');
   await page.evaluate(() => document.fonts.ready);
@@ -17,7 +17,8 @@ test('both projects are readable without interaction in either edition', async (
     await selectMode(page, name);
     const projects = page.locator('#work article');
     await expect(projects).toHaveCount(2);
-    await expect(projects.first()).toHaveId('trade-search');
+    await expect(projects.first()).toHaveId('payments');
+    await expect(projects.last()).toHaveId('trade-search');
     for (const article of await projects.all()) {
       await expect(article.locator('h3')).toBeInViewport({ ratio: 1 });
       await expect(article.locator('p').last()).toBeInViewport({ ratio: 1 });
@@ -159,7 +160,7 @@ test('Back returns to the bookmarked section after the page changes height', asy
   await selectMode(page, 'Lo-Fi');
   await page.goBack();
   await expect(page).toHaveURL(/#work$/);
-  await expect(page.locator('#trade-search h3')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#payments h3')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('nav [aria-current]')).toHaveAttribute('href', '#work');
 });
 

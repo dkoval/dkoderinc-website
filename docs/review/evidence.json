@@ -19,7 +19,7 @@
     {"viewport":"1440x900","artifact":"screens/Enhanced-1440.png","observation":"Two-line name balances the cap portrait. Detail in the raster is concentrated away from the copy."},
     {"viewport":"1440x900","artifact":"screens/Scanlines-1440.png","observation":"Shading preserves the cap, nose and smile across horizontal lines."},
     {"viewport":"1440x900","artifact":"screens/skills.png","observation":"Leadership and technical skills share a short index. The contact links follow directly."},
-    {"viewport":"1280x800","artifact":"screens/work.png","observation":"Both selected projects fit together, with the technical lead role visible above the UBS story."},
-    {"viewport":"390x844","artifact":"screens/trade-search.png","observation":"A direct link shows the full trade search case and the next project heading below it."}
+    {"viewport":"1280x800","artifact":"screens/work.png","observation":"Both projects fit together, with ARQ Finance first and UBS Neo FX second."},
+    {"viewport":"390x844","artifact":"screens/trade-search.png","observation":"A direct link shows the full trade search case followed by Experience."}
   ]
 }

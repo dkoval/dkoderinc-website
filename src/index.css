@@ -503,7 +503,7 @@ details .prose {
 .all-roles[aria-expanded='true']::before {
   content: '− ';
 }
-article {
+article:first-child {
   scroll-margin-top: 24px;
 }
 article + article {
