@@ -39,7 +39,9 @@ The navigation follows the document order. Keep the Experience link at `#journey
 
 ### Portrait artwork
 
-The Matrix print uses Dmytro’s photograph as a reference. Keep the source photo private. The 1100px and 660px WebPs, the 560px fallback, the legacy 80px thumbnail and the 1200×630 share card all use the same artwork. When changing the crop, check the two eye highlights on the 180×180 grid in `src/portrait.ts`. Review the cap shadow, smile and neckline at both portrait sizes.
+The Matrix print uses Dmytro’s photograph as a reference. Keep the source photo private. The 1100px and 660px WebPs, the 560px fallback and the legacy 80px thumbnail use the same artwork. When changing the crop, check the two eye highlights on the 180×180 grid in `src/portrait.ts`. Review the cap shadow, smile and neckline at both portrait sizes.
+
+The 1200×630 link preview in `public/images/share.jpg` uses a closer crop with softer shading. Keep its caption in sync with the homepage introduction and its description in `og:image:alt`. Review the JPEG at full size and at 320px wide before publishing.
 
 Lo-Fi uses a separate 112-column, 60-line ASCII drawing in `index.html`. Preserve its leading spaces and line breaks. Keep the 19-character scale and all three palettes in `src/main.ts` in sync. The CSS grid overlays nine shades of text. Verify each remix using the [visual checks](#visual-checks). Both fonts ship with their licenses. Static assets under `public` are copied verbatim, so never put source documents in that folder.
 
