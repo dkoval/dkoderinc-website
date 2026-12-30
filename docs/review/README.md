@@ -10,7 +10,7 @@ The release candidate runs locally on the `design/2027` branch. The tests below 
 | Playwright | 93 passed, 31 per engine on Chromium 161, Firefox 162 and WebKit 27.2. [Site tests](../../e2e/site.spec.ts) and [interaction tests](../../e2e/experience.spec.ts) |
 | e2e.com | [Two visitor journeys](../../tests/visitor.e2e.ts) passed on the web engine's own Chromium. Tested the ARQ role link and direct access to both case studies. No paid model calls. |
 | Visual comparison | Nine [scenarios](../../e2e/visual.spec.ts) cover 28 local references, including all six portrait styles at two sizes. |
-| Cloudflare | Wrangler 4.177.0 packaged the final distribution with no bindings and exited on `--dry-run`. In the earlier routing check the local Worker returned HTTP 200 on the root, share image, robots and sitemap, 301 for two old assets, and the custom 404 for a missing URL. A fingerprinted script had the expected one-year immutable cache. |
+| Cloudflare | Wrangler 4.177.0 packaged the final distribution with no bindings and exited on `--dry-run`. In the earlier routing check the local Worker returned HTTP 200 on the root, robots and sitemap, 301 for two old assets, and the custom 404 for a missing URL. A fingerprinted script had the expected one-year immutable cache. |
 | Manual checks | Checked the public GitHub destination in Chromium, identity and contact URLs against the original site, direct fragments, pointer trails, disclosure, keyboard traversal, mobile menu and reading position across edition changes. After a pointer sweep the trail canvas returned to zero illuminated pixels within one second. |
 
 ## Performance

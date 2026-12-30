@@ -17,20 +17,25 @@ test('presents the site identity, metadata and working links immediately', async
   await expect(page.getByRole('heading', { level: 1, name: /Dmytro Koval/i })).toBeInViewport();
   await expect(page).toHaveTitle(/Dmytro Koval/i);
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /^https:\/\/dkoderinc\.com\/?$/);
-  const image = await page.locator('meta[property="og:image"]').getAttribute('content');
-  expect(image).toMatch(/^https:\/\/dkoderinc\.com\//);
-  const preview = await page.request.get(new URL(image!).pathname);
-  expect(preview.headers()['content-type']).toMatch(/^image\//);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Dmytro Koval/);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /\S/);
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary');
+  await expect(page.locator('meta[property^="og:image"], meta[name^="twitter:image"]')).toHaveCount(0);
   const schema = JSON.parse(
     (await page.locator('script[type="application/ld+json"]').first().textContent())!,
   );
   expect(JSON.stringify(schema)).toContain('"Person"');
+  const portrait = await page.request.get(new URL(schema.image).pathname);
+  expect(portrait.headers()['content-type']).toMatch(/^image\//);
   const profile = page.getByRole('link', { name: 'X', exact: true });
   await expect(profile).toHaveAttribute('href', 'https://x.com/dkovalbuzz');
   expect(schema.sameAs).toContain(await profile.getAttribute('href'));
   const channels = ['GitHub', 'LinkedIn', 'Email'];
   await expect(page.locator('.social a')).toHaveText(channels);
-  await expect(page.locator('#contact a')).toHaveText([...channels, 'X']);
+  const contactLinks = page.locator('#contact a');
+  await expect(contactLinks).toHaveText([...channels, 'X']);
+  const colors = await contactLinks.evaluateAll((links) => links.map((link) => getComputedStyle(link).color));
+  expect(new Set(colors).size).toBe(1);
   await expect(contact(page)).toBeVisible();
   await expect(contact(page)).toHaveAttribute('href', 'mailto:dkoderinc@gmail.com');
   await expect(page.locator('a[href^="https://github.com/"]').first()).toBeVisible();

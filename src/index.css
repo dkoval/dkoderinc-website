@@ -557,9 +557,6 @@ dt {
   justify-content: space-between;
   border-bottom: 1px solid var(--line);
 }
-.links a[href^='mailto:'] {
-  color: var(--mint);
-}
 .links svg {
   width: clamp(20px, 0.86em, 28px);
   height: auto;

@@ -33,15 +33,13 @@ Open [the preview](http://127.0.0.1:4173/). Vite handles local page previews. Us
 | `src/main.ts` | Native fragment navigation, controls, persistence, portrait modes and reading position |
 | `src/portrait.ts` | Optional bitmap sampling, canvas glyphs and scanlines |
 | `src/sound.ts` | Procedural control sounds |
-| `public/` | Portrait artwork, share card, branding, licenses, metadata, fallback page and Cloudflare rules |
+| `public/` | Portrait artwork, branding, licenses, metadata, fallback page and Cloudflare rules |
 
-The navigation follows the document order. Keep the Experience link at `#journey` for existing bookmarks and the career entries inside `#roles` for the expand control. Use an `article` for each selected project and a `details` element with a descriptive summary for each role. Keep both projects readable in the first desktop view of Work. The former `#rates` and `#streams` links point to the ARQ and Luxoft summaries. Preserve existing IDs because bookmarks point to them. Test the direct fragment and both layouts. Review the current employer, numbers, job title, JSON-LD and share card together on each content change. Attribute team results accurately. Keep private documents, personal contact data beyond the published channels, internal systems and unpublished statistics out of the repository.
+The navigation follows the document order. Keep the Experience link at `#journey` for existing bookmarks and the career entries inside `#roles` for the expand control. Use an `article` for each selected project and a `details` element with a descriptive summary for each role. Keep both projects readable in the first desktop view of Work. The former `#rates` and `#streams` links point to the ARQ and Luxoft summaries. Preserve existing IDs because bookmarks point to them. Test the direct fragment and both layouts. Review the current employer, numbers, job title, JSON-LD and Open Graph text together on each content change. Attribute team results accurately. Keep private documents, personal contact data beyond the published channels, internal systems and unpublished statistics out of the repository.
 
 ### Portrait artwork
 
 The Matrix print uses Dmytro’s photograph as a reference. Keep the source photo private. The 1100px and 660px WebPs, the 560px fallback and the legacy 80px thumbnail use the same artwork. When changing the crop, check the two eye highlights on the 180×180 grid in `src/portrait.ts`. Review the cap shadow, smile and neckline at both portrait sizes.
-
-The 1200×630 link preview in `public/images/share.jpg` uses a closer crop with softer shading. Keep its caption in sync with the homepage introduction and its description in `og:image:alt`. Review the JPEG at full size and at 320px wide before publishing.
 
 Lo-Fi uses a separate 112-column, 60-line ASCII drawing in `index.html`. Preserve its leading spaces and line breaks. Keep the 19-character scale and all three palettes in `src/main.ts` in sync. The CSS grid overlays nine shades of text. Verify each remix using the [visual checks](#visual-checks). Both fonts ship with their licenses. Static assets under `public` are copied verbatim, so never put source documents in that folder.
 
@@ -89,7 +87,7 @@ Production requires Dmytro’s explicit approval. Treat a push to a branch conne
 
 1. With an authorized local Wrangler identity, run `npx wrangler whoami` and `npx wrangler deployments list`. Record the serving version and any traffic split. If Builds owns production, follow that pipeline and avoid a second deploy.
 2. For optional remote review, verify [preview visibility and isolation](https://developers.cloudflare.com/workers/previews/compare-workflows/) first. Version URLs can be public. With approval to upload, `npx wrangler versions upload` creates a version for review. Check its URL and retain the new ID. This is separate from changing live traffic.
-3. For an approved manual release, `npx wrangler versions deploy` opens interactive selection. Choose the reviewed version, check the exact traffic allocation and confirm. Verify both domains, the navigation, preference retention, contact links, social image and response status codes. Leave DNS alone.
+3. For an approved manual release, `npx wrangler versions deploy` opens interactive selection. Choose the reviewed version, check the exact traffic allocation and confirm. Verify both domains, the navigation, preference retention, contact links and response status codes. Leave DNS alone.
 4. If rollback is authorized, run `npx wrangler rollback PREVIOUS_VERSION_ID` with the recorded serving version. Confirm the deployment list again and repeat the same smoke checks. For an earlier split, restore the original allocation through versions deploy. A [Worker rollback](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/) does not restore DNS or data. No bindings or database migrations are part of this design.
 
 Wrangler is retained because this project already uses it. A future [cf migration](https://developers.cloudflare.com/cf/wrangler/migrate/) can be assessed separately from the design release.
