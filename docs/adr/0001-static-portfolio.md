@@ -21,7 +21,8 @@ The old terminal component tests went with the retired UI. Browser tests cover t
 
 ## Design system
 
-- **Color.** Pine black `#060a09`, paper `#f0f5f2`, secondary text `#aab8b2`, phosphor `#79ffbb`. The manual uses a softer green `#a5e8a7`. Current and selected states pair color with a dot, outline, underline or text.
+- **Color.** Pine black `#060a09`, paper `#f0f5f2`, secondary text `#aab8b2`, phosphor `#79ffbb`. The manual uses a softer green `#a5e8a7`.
+- **Navigation.** A steady underscore marks the current section in both editions. Enhanced adds two drawings per link on a 16×16 pixel grid. The second appears on hover, keyboard focus or selection. The label stays in place. Lo-Fi keeps just the text and cursor.
 - **Type.** Variable Geist provides compact name and section typography. Monaspace Neon carries prompts, labels and dates. The manual uses the system monospace stack and an 88-character maximum measure. The green cursor and pixel DK mark tie both editions to the original.
 - **Composition.** A wide split at the opening gives way to a sticky section label and readable detail column. Labels align with the content as the reader moves down. The main container caps at 1320px. Narrow screens stack art and copy. A short landscape layout pairs them again. A menu replaces the full navigation below 961px.
 - **Interaction.** About links directly to the two selected projects and the public ARQ USDs reserves page. Each project explains one engineering decision. An earlier version gave two diagrams more prominence than the technical lead role. Removing them keeps both stories visible at desktop sizes and avoids extra controls on mobile. Native disclosures reveal the career details. Experience also offers one control to expand every role. Old project links now open the relevant role. Mode switching tracks the current article or paragraph and remembers the reader’s place if the shorter edition reaches the footer.

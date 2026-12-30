@@ -15,11 +15,14 @@ test('presents the site identity, metadata and working links immediately', async
   });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: /Dmytro Koval/i })).toBeInViewport();
-  await expect(page).toHaveTitle(/Dmytro Koval/i);
+  const headline = 'Software engineer · Tinkerer';
+  await expect(page.locator('.role')).toHaveText(headline);
+  await expect(page).toHaveTitle(`Dmytro Koval — ${headline}`);
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /^https:\/\/dkoderinc\.com\/?$/);
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Dmytro Koval/);
-  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /\S/);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', headline);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /Dmytro Koval/);
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary');
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content', headline);
   await expect(page.locator('meta[property^="og:image"], meta[name^="twitter:image"]')).toHaveCount(0);
   const schema = JSON.parse(
     (await page.locator('script[type="application/ld+json"]').first().textContent())!,
@@ -127,6 +130,48 @@ test('keeps sound off until selected and remembers both settings', async ({ page
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('keeps section labels and positions stable as the current glyph changes', async ({ page }) => {
+  await page.setViewportSize({ width: 961, height: 740 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const nav = page.getByRole('navigation', { name: 'Primary' });
+  const links = nav.getByRole('link');
+  const names = ['Home', 'About', 'Work', 'Experience', 'Skills', 'Contact'];
+  const positions = () => links.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().x));
+  const initial = await positions();
+  for (const [i, name] of names.entries()) {
+    const link = links.nth(i);
+    await expect(link).toHaveAccessibleName(name);
+    await expect(link).toBeInViewport({ ratio: 1 });
+    await link.press('Enter');
+    await expect(nav.locator('[aria-current="location"]')).toHaveAccessibleName(name);
+    expect(await positions()).toEqual(initial);
+  }
+  await mode(page, 'Lo-Fi').click();
+  await expect(nav.locator('svg:visible')).toHaveCount(0);
+  await expect(links).toHaveText(names);
+});
+
+test('keeps the short landscape menu in view and returns focus on Escape', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.goto('/');
+  const menu = page.getByRole('button', { name: 'Menu' });
+  const nav = page.getByRole('navigation', { name: 'Primary' });
+  for (const name of ['Enhanced', 'Lo-Fi'] as const) {
+    await mode(page, name).click();
+    await menu.press('Enter');
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await expect(nav.getByRole('link', { name: 'Contact' })).toBeInViewport({ ratio: 1 });
+    // macOS WebKit uses Option-Tab to include links in keyboard traversal.
+    await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+    await expect(nav.getByRole('link', { name: 'Home' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+    await expect(nav).toBeHidden();
+  }
+});
+
 test('honors direct links, keyboard disclosure and browser history', async ({ page }) => {
   await page.goto('/#journey');
   await expect(page.locator('#journey')).toBeInViewport();
@@ -208,10 +253,26 @@ test.describe('without JavaScript', () => {
 
 test.describe('touch', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 568 } });
+  test('dismisses the menu on an outside tap or a switch to desktop navigation', async ({ page }) => {
+    await page.goto('/');
+    const menu = page.getByRole('button', { name: 'Menu' });
+    await menu.tap();
+    const work = (await page.getByRole('link', { name: 'Explore work' }).boundingBox())!;
+    await page.touchscreen.tap(work.x + work.width / 2, work.y + work.height / 2);
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await expect(page).toHaveURL(/\/$/);
+    await menu.tap();
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect(page.locator('#menu')).toHaveAttribute('aria-expanded', 'false');
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await expect(page.locator('nav')).toBeHidden();
+  });
+
   test('reaches contact via the mobile menu and fits portrait and landscape screens', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /menu/i }).tap();
-    await page.locator('nav a[href="#contact"]').first().tap();
+    await page.locator('nav a[href="#contact"] svg').tap();
+    await expect(page.locator('nav')).toBeHidden();
     await expect(contact(page)).toBeInViewport();
     for (const [width, height] of [
       [320, 568],
