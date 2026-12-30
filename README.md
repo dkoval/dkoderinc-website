@@ -1,5 +1,9 @@
 # [dkoderinc.com](https://dkoderinc.com/)
 
+[![Website status](https://img.shields.io/website?url=https%3A%2F%2Fdkoderinc.com%2F&label=site&style=flat-square&labelColor=202b27&up_message=online&up_color=176442&down_message=offline&down_color=a33232)](https://dkoderinc.com/)
+[![Node.js 24](https://img.shields.io/badge/Node.js-24-36534a?style=flat-square&labelColor=202b27)](#local-development)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-36534a?style=flat-square&labelColor=202b27)](#cloudflare-workers)
+
 Personal website, built with Vite and TypeScript. **Enhanced** features an interactive portrait. **Lo-Fi** presents the same HTML document as a UNIX manual.
 
 [Design and architecture](docs/adr/0001-static-portfolio.md) · [Test report](docs/review/README.md)
