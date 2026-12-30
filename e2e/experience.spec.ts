@@ -190,7 +190,7 @@ test('reload restores an old bookmark after the expanded timeline shrinks', asyn
   await expect(page.locator('#luxoft summary')).toBeInViewport();
   await page.reload();
   await expect(page.locator('#luxoft summary')).toBeInViewport();
-  await expect(page.locator('#luxoft p')).toBeInViewport();
+  await expect(page.locator('#luxoft p').filter({ hasText: 'price subscriptions' })).toBeInViewport();
 });
 
 test('switching before the portrait module arrives cannot break Remix', async ({ page }) => {

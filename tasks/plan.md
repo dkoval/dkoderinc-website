@@ -59,3 +59,11 @@ Lead owns art, build, interaction, sound and integration. Editorial agent owns v
 - [x] Preserve fragment links, keyboard access, both modes and the reading position. Review the rendered result independently, test the revised visitor journeys, update screenshots, check performance and verify the local build.
 
 The two articles replace the earlier interactive cases. The former rate and price stream bookmarks open the corresponding experience entries. Independent testing also identified lost reading position after switching modes or returning through history. The [updated report](../docs/review/README.md) records the fixes, the Firefox audio limitation and the final checks.
+
+## Experience copy · 30 December 2026
+
+- [x] Compare the older CV with the current one. Keep the approved ARQ entry, dates, roles and other sections intact.
+- [x] Clarify the six earlier roles. Give each a purpose and a specific contribution, distinguish work at Luxoft from the later role at UBS, and keep Glia brief.
+- [x] Review the expanded timeline in both editions, check the copy against the sources, verify the production build and update the preview.
+
+The portal and mobile payments API at Infopulse were separate projects. Project leadership applies to the portal. The Luxoft bookmark now checks the price subscription paragraph specifically. The expanded timeline fit at 320, 390, 768 and 1440 pixels in both editions. All 87 browser tests, 24 screenshot comparisons and two visitor journeys passed.
