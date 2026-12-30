@@ -81,6 +81,7 @@ The portal and mobile payments API at Infopulse were separate projects. Project 
 ## Contact · 30 December 2026
 
 - [x] Match the introduction’s Email label and retain the same mail link. Put the channel icons at the right edge in Enhanced so the X logo and label sit apart. Show the outgoing arrow on hover and keyboard focus. Keep the arrows in Lo-Fi. Check both modes at 320, 390, 768 and 1440 pixels.
+- [x] Match the introduction’s order in Get in touch. List GitHub, LinkedIn and Email, followed by X. Keep the highlight on the email link regardless of its position.
 
 ## Expertise · 30 December 2026
 

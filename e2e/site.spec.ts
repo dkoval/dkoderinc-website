@@ -28,6 +28,9 @@ test('presents the site identity, metadata and working links immediately', async
   const profile = page.getByRole('link', { name: 'X', exact: true });
   await expect(profile).toHaveAttribute('href', 'https://x.com/dkovalbuzz');
   expect(schema.sameAs).toContain(await profile.getAttribute('href'));
+  const channels = ['GitHub', 'LinkedIn', 'Email'];
+  await expect(page.locator('.social a')).toHaveText(channels);
+  await expect(page.locator('#contact a')).toHaveText([...channels, 'X']);
   await expect(contact(page)).toBeVisible();
   await expect(contact(page)).toHaveAttribute('href', 'mailto:dkoderinc@gmail.com');
   await expect(page.locator('a[href^="https://github.com/"]').first()).toBeVisible();
