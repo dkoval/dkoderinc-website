@@ -2,7 +2,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const mode = (page: Page, name: 'Enhanced' | 'Lo-Fi') => page.getByRole('button', { name });
-const contact = (page: Page) => page.locator('#contact a[href="mailto:dkoderinc@gmail.com"]').first();
+const contact = (page: Page) => page.locator('#contact').getByRole('link', { name: 'Email', exact: true });
 
 test('presents the site identity, metadata and working links immediately', async ({ page }) => {
   const errors: string[] = [];
@@ -29,6 +29,7 @@ test('presents the site identity, metadata and working links immediately', async
   await expect(profile).toHaveAttribute('href', 'https://x.com/dkovalbuzz');
   expect(schema.sameAs).toContain(await profile.getAttribute('href'));
   await expect(contact(page)).toBeVisible();
+  await expect(contact(page)).toHaveAttribute('href', 'mailto:dkoderinc@gmail.com');
   await expect(page.locator('a[href^="https://github.com/"]').first()).toBeVisible();
   const broken = await page
     .locator('a[href^="#"]')

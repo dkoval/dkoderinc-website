@@ -560,8 +560,18 @@ dt {
   color: var(--mint);
 }
 .links svg {
-  width: 21px;
-  height: 21px;
+  width: clamp(20px, 0.86em, 28px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.links use:last-child,
+[data-mode='lofi'] .links use:first-child,
+.links a:is(:hover, :focus-visible) use:first-child {
+  display: none;
+}
+[data-mode='lofi'] .links use:last-child,
+.links a:is(:hover, :focus-visible) use:last-child {
+  display: inline;
 }
 footer {
   justify-content: space-between;
