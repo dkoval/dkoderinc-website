@@ -8,6 +8,8 @@ const links = [...nav.querySelectorAll('a')];
 const sections = [...document.querySelectorAll('main > section')];
 const choices = document.querySelectorAll<HTMLButtonElement>('[data-choice]');
 const header = document.querySelector('header')!;
+const brand = header.querySelector<HTMLAnchorElement>('.brand')!;
+const backTop = document.querySelector('.back-top')!;
 
 function setMenu(open: boolean) {
   menu.setAttribute('aria-expanded', String(open));
@@ -67,8 +69,23 @@ function readingAnchor(keepParagraph = false) {
   );
 }
 
+function updateReturnLink(reading: boolean) {
+  // When the menu replaces desktop navigation the gutter is too narrow.
+  const compact = menu.offsetWidth > 0;
+  const hadFocus = document.activeElement === backTop && backTop.classList.contains('top-key');
+  backTop.classList.toggle('top-key', reading && !compact);
+  const inHeader = reading && compact && backTop.getBoundingClientRect().bottom > innerHeight;
+  if (brand.classList.contains('return') !== inHeader) {
+    brand.classList.toggle('return', inHeader);
+    brand.setAttribute('aria-label', inHeader ? 'Back to top' : 'dkoderinc home');
+  }
+  // Don't strand keyboard focus in an offscreen footer on resize or Home.
+  if (hadFocus && (inHeader || !reading)) brand.focus({ preventScroll: true });
+}
+
 function highlight() {
   const section = readingAnchor().closest('section')!;
+  updateReturnLink(scrollY > 0 && section !== sections[0]);
   for (const link of links) {
     if (link.hash === '#' + section.id) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');

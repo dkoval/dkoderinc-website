@@ -96,6 +96,9 @@ test('featured work in both editions', async ({ page }) => {
   await expect(page.locator('#work h2')).toBeInViewport();
   await review(page, 'work.png');
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#work');
+  await expect(page.locator('header').getByRole('link', { name: 'Back to top' })).toBeInViewport({ ratio: 1 });
+  await review(page, 'work-mobile.png');
   await page.goto('/#trade-search');
   await expect(page.locator('#trade-search h3')).toBeInViewport();
   await review(page, 'trade-search.png');

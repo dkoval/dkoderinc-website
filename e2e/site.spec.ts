@@ -153,6 +153,114 @@ test('keeps section labels and positions stable as the current glyph changes', a
   await expect(links).toHaveText(names);
 });
 
+test('hero links land in the same place after a fast wheel return to the top', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  for (const id of ['work', 'contact']) {
+    const action = page.locator(`.actions a[href="#${id}"]`);
+    await action.click();
+    await expect(page).toHaveURL('/#' + id);
+    await expect(page.locator('nav [aria-current]')).toHaveAttribute('href', '#' + id);
+    const destination = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(0, -7000);
+    await page.waitForFunction(() => scrollY < 1);
+    await action.click();
+    // A bounce can pull the page back *after* it first reaches the destination.
+    await expect
+      .poll(() => page.evaluate(async () => {
+        const start = scrollY;
+        for (let frame = 0; frame < 8; frame++) await new Promise(requestAnimationFrame);
+        return [start, scrollY];
+      }))
+      .toEqual([destination, destination]);
+    await page.locator('nav a[href="#home"]').click();
+  }
+});
+
+test('continuing wheel input can move away from a hero destination without snapping back', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const action = page.getByRole('link', { name: 'Explore work' });
+  await action.hover();
+  await page.mouse.down();
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
+  await page.mouse.up();
+  await expect(page).toHaveURL('/#work');
+  await expect(page.locator('nav [aria-current]')).toHaveAttribute('href', '#work');
+
+  // Model scrolling already applied by the browser before a non-cancelable tick arrives.
+  const positions = await page.evaluate(() => {
+    const start = scrollY;
+    scrollBy({ top: -100, behavior: 'instant' });
+    window.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, cancelable: false }));
+    return { start, after: scrollY };
+  });
+  expect(positions.after).toBeLessThan(positions.start);
+  await page.mouse.wheel(0, -300);
+  await expect(page.locator('nav [aria-current]')).toHaveAttribute('href', '#about');
+});
+
+test('a fresh wheel gesture works as soon as Work is displayed', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Explore work' }).click();
+  await expect(page.locator('nav [aria-current]')).toHaveAttribute('href', '#work');
+  // Let the browser paint the fragment before simulating a new gesture.
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  await page.mouse.wheel(0, -300);
+  await expect(page.locator('nav [aria-current]')).toHaveAttribute('href', '#about');
+});
+
+test('one return key stays in the margin across sections and restores keyboard focus', async ({ page, browserName }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 961, height: 740 });
+  await page.goto('/');
+  const back = page.getByRole('link', { name: 'Back to top' });
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+  for (const name of ['Enhanced', 'Lo-Fi'] as const) {
+    await mode(page, name).click();
+    await expect(back).not.toBeInViewport();
+    await page.getByRole('link', { name: 'Explore work' }).press('Enter');
+    await expect(page).toHaveURL(/#work$/);
+    await expect(back).toBeInViewport({ ratio: 1 });
+    const position = (await back.boundingBox())!;
+    for (const section of ['about', 'journey', 'skills', 'contact', 'work']) {
+      await page.locator(`nav a[href="#${section}"]`).click();
+      await expect(page).toHaveURL('/#' + section);
+      const bounds = (await page.locator('#' + section).boundingBox())!;
+      expect(position.x).toBeGreaterThan(bounds.x + bounds.width);
+      expect(await back.boundingBox()).toEqual(position);
+    }
+    await back.press('Enter');
+    await expect(page).toHaveURL(/#home$/);
+    await expect(page.locator('#home')).toBeFocused();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(back).not.toBeInViewport();
+    await page.keyboard.press(tab);
+    await expect(page.locator('.intro a').first()).toBeFocused();
+    await page.goBack();
+    await expect(page).toHaveURL(/#work$/);
+    await expect(back).toBeInViewport({ ratio: 1 });
+    await back.click();
+  }
+});
+
+test('keeps a focused return key on screen when the layout changes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#work');
+  const key = page.getByRole('link', { name: 'Back to top' });
+  await expect(key).toBeInViewport({ ratio: 1 });
+  await key.focus();
+  await page.setViewportSize({ width: 768, height: 900 });
+  const headerKey = page.locator('header').getByRole('link', { name: 'Back to top' });
+  await expect(headerKey).toBeFocused();
+  await expect(headerKey).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#home')).toBeFocused();
+});
+
 test('keeps the short landscape menu in view and returns focus on Escape', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 568, height: 320 });
   await page.goto('/');
@@ -238,6 +346,9 @@ test.describe('without JavaScript', () => {
   test('reads and expands stories and finds contact information', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.getByRole('link', { name: 'Get in touch' }).click();
+    await page.getByRole('link', { name: 'Back to top' }).click();
+    await expect(page.locator('header')).toBeInViewport({ ratio: 1 });
     for (const id of ['trade-search', 'payments']) {
       await expect(page.locator('#' + id + ' p').first()).toBeVisible();
     }
@@ -253,6 +364,30 @@ test.describe('without JavaScript', () => {
 
 test.describe('touch', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 568 } });
+  test('the header offers a return until the full footer link is in view', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    for (const name of ['Enhanced', 'Lo-Fi'] as const) {
+      await mode(page, name).tap();
+      const controls = await page.locator('.controls').boundingBox();
+      for (const label of ['About', 'Work', 'Experience', 'Contact']) {
+        await expect(page.locator('.brand')).toHaveAccessibleName('dkoderinc home');
+        await page.getByRole('button', { name: 'Menu' }).tap();
+        await page.getByRole('navigation').getByRole('link', { name: label }).tap();
+        const footer = label === 'Contact';
+        const back = page.locator(footer ? 'footer' : 'header').getByRole('link', { name: 'Back to top' });
+        await expect(back).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('header .top-key')).toBeVisible({ visible: !footer });
+        expect(await page.locator('.controls').boundingBox()).toEqual(controls);
+        const box = (await back.boundingBox())!;
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+        await back.tap();
+        await expect(page.locator('h1')).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('nav [aria-current]')).toHaveAttribute('href', '#home');
+      }
+    }
+  });
+
   test('the timeline keeps every role and the bulk control separately tappable', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/#journey');

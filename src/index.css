@@ -40,6 +40,12 @@ dd {
 body {
   -webkit-font-smoothing: antialiased;
 }
+/* A wheel rebound at the top can undo a link jump. Leave touch-first devices alone. */
+@media (pointer: fine) {
+  :root {
+    overscroll-behavior-y: none;
+  }
+}
 a,
 button,
 summary {
@@ -124,7 +130,7 @@ nav,
 .social a,
 .links a,
 footer,
-footer a {
+.back-top {
   display: flex;
   align-items: center;
 }
@@ -172,6 +178,8 @@ nav a[aria-current] {
   color: var(--mint);
 }
 nav svg,
+.back-top svg,
+.top-key svg,
 .company-mark {
   stroke: none;
   fill: currentColor;
@@ -554,6 +562,10 @@ summary .meta {
 @media (forced-colors: active) {
   .company-mark {
     background: Canvas;
+  }
+  .back-top svg,
+  .top-key svg,
+  .company-mark {
     fill: LinkText;
   }
 }
@@ -705,12 +717,60 @@ footer {
   font: 13px var(--mono);
   padding-block: 32px;
 }
-footer a {
+/* The copyright keeps the footer the same height when its link floats. */
+footer > span {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.back-top {
+  flex-direction: row-reverse;
   gap: 9px;
   min-height: 44px;
 }
-footer svg {
-  transform: rotate(180deg);
+.back-top svg,
+.top-key svg {
+  color: var(--mint);
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s;
+}
+.top-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 48px;
+  height: 44px;
+  border: 1px solid #517a65;
+  border-radius: 7px;
+  background: #0d1914;
+  box-shadow: 0 2px #294636;
+  color: #d4e6dc;
+  font: 12px/1 var(--mono);
+  letter-spacing: 0;
+  text-transform: capitalize;
+}
+.top-key .prefix,
+.brand:not(.return) .top-key,
+.brand.return .wordmark {
+  display: none;
+}
+[data-mode='lofi'] .top-key {
+  background: var(--bg);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--mint);
+}
+.back-top.top-key {
+  position: fixed;
+  z-index: 3;
+  /* The narrowest desktop gutter is 7vw. Leave room beside the 48px key. */
+  right: clamp(8px, 7vw - 60px, 64px);
+  bottom: max(28px, env(safe-area-inset-bottom));
+  height: 52px;
+  outline-offset: 2px;
 }
 @media (hover: hover) {
   .ticks input:hover:not(:checked) {
@@ -735,6 +795,15 @@ footer svg {
   .primary:hover svg {
     transform: translateY(3px);
   }
+  .back-top:hover svg,
+  .brand:hover .top-key svg {
+    transform: translateY(-2px);
+  }
+  a.top-key:hover,
+  .brand:hover .top-key {
+    border-color: var(--mint);
+    color: var(--mint);
+  }
   .links a:hover svg,
   .actions a:last-child:hover svg {
     transform: translate(2px, -2px);
@@ -749,6 +818,13 @@ footer svg {
   }
   nav a:hover:not([aria-current]) {
     color: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  a.top-key:active,
+  .brand:active .top-key {
+    transform: translateY(2px);
+    box-shadow: none;
   }
 }
 
@@ -786,7 +862,7 @@ footer svg {
   }
 }
 @media (min-width: 961px) and (max-width: 1070px) {
-  .brand span {
+  .wordmark {
     display: none;
   }
 }
@@ -1062,11 +1138,12 @@ footer svg {
   }
 }
 @media (max-width: 600px) {
-  .brand span {
+  .wordmark {
     display: none;
   }
   .brand {
     min-height: 44px;
+    gap: 10px;
   }
   .brand img {
     width: 36px;
@@ -1108,7 +1185,13 @@ footer svg {
     font-size: clamp(20px, 5.3vw, 24px);
   }
   footer {
-    font-size: 11px;
+    font-size: 12px;
+    padding-block: 18px;
+  }
+}
+@media (max-width: 399px) {
+  .brand.return img {
+    display: none;
   }
 }
 @media (max-width: 499px) {
@@ -1636,4 +1719,8 @@ html:not(.interactive) header {
 }
 html:not(.interactive) {
   scroll-padding-top: 0;
+}
+/* The static header can wrap to several rows. Return above it, too. */
+html:not(.interactive) #home {
+  scroll-margin-top: 100vh;
 }
