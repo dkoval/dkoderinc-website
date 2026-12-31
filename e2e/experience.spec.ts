@@ -148,9 +148,7 @@ test('legacy project links lead to the relevant experience', async ({ page }) =>
   }
 });
 
-test('manual shows a text portrait and readable narrow records without font or image downloads', async ({
-  page,
-}) => {
+test('manual shows a text portrait without font or image downloads', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Lo-Fi' }).click();
@@ -160,13 +158,6 @@ test('manual shows a text portrait and readable narrow records without font or i
       assets.push(request.url());
   });
   await page.reload();
-  const overlap = await page.locator('summary').evaluateAll((rows) =>
-    rows.some((row) => {
-      const [meta, name] = Array.from(row.children).map((child) => child.getBoundingClientRect());
-      return meta.bottom > name.top && meta.right > name.left;
-    }),
-  );
-  expect(overlap).toBe(false);
   await expect(page.locator('pre')).toBeVisible();
   await page.getByRole('button', { name: 'Remix portrait' }).click();
   await expect(page.locator('.render-name')).toHaveText('Blocks');

@@ -36,6 +36,18 @@ for (const [width, height] of [
 }
 
 for (const [width, height] of [[1440, 900], [390, 844]]) {
+  test(`experience timeline with one open role at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/#ubs');
+    await expect(page.locator('#ubs')).toHaveJSProperty('open', true);
+    for (const mode of ['Enhanced', 'Lo-Fi']) {
+      await page.getByRole('button', { name: mode }).click();
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => document.fonts.ready);
+      await review(page.locator('#roles'), `timeline-${mode}-${width}.png`);
+    }
+  });
+
   test(`portrait remixes at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/');

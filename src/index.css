@@ -57,7 +57,7 @@ button {
 a,
 button,
 summary,
-.plus {
+.plus::before {
   transition:
     color 0.2s,
     background-color 0.2s,
@@ -171,16 +171,19 @@ nav a[aria-current]::after {
 nav a[aria-current] {
   color: var(--mint);
 }
-nav svg {
-  width: 16px;
-  height: 16px;
-  margin-right: 8px;
+nav svg,
+.company-mark {
   stroke: none;
   fill: currentColor;
   fill-rule: evenodd;
   shape-rendering: crispEdges;
-  color: var(--glyph, #758e81);
   transition: color 0.2s;
+}
+nav svg {
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  color: var(--glyph, #758e81);
 }
 /* Each glyph has two frames on the same pixel grid. */
 nav path:first-child {
@@ -479,27 +482,88 @@ h2 {
   margin-top: 20px;
 }
 .records {
-  margin-top: -26px;
+  --columns: [dates] 102px [mark] 48px [entry] minmax(0, 1fr) [action] auto;
+  --gutter: clamp(14px, 1.65vw, 28px);
+  --rail: #486f5b;
+  --axis: 50%;
+  margin-top: -23px;
 }
-details {
-  border-bottom: 1px solid var(--line);
+/* The summaries and their expanded copy share a track, even when text wraps. */
+summary,
+details .prose {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--columns);
+  column-gap: var(--gutter);
 }
 summary {
-  display: grid;
-  grid-template-columns: 24% 1fr auto;
   align-items: center;
-  gap: 16px;
+  overflow-wrap: anywhere;
   list-style: none;
-  padding-block: 26px;
+  padding-block: 23px;
   scroll-margin-top: 10px;
 }
 summary::-webkit-details-marker {
   display: none;
 }
+summary:focus-visible {
+  outline-offset: 2px;
+}
+summary::before,
+details:not(:last-child) .prose::before {
+  content: '';
+  position: absolute;
+  grid-column: mark / span 1;
+  inset-block: 0;
+  left: var(--axis);
+  border-left: 1px solid var(--rail);
+}
+details:first-child summary::before {
+  top: 50%;
+}
+details:last-child summary::before {
+  bottom: 50%;
+}
+[data-mode='enhanced'] details + details summary::after {
+  content: '';
+  position: absolute;
+  grid-column: entry / -1;
+  inset: 0 0 auto;
+  border-top: 1px solid var(--line);
+}
 .meta {
   color: var(--sub);
 }
+summary .meta {
+  grid-area: 1 / dates;
+}
+@media (min-width: 500px) {
+  [data-mode='enhanced'] summary .meta {
+    text-align: right;
+  }
+}
+.company-mark {
+  grid-area: 1 / mark;
+  z-index: 1;
+  width: 100%;
+  height: 48px;
+  padding-block: 8px;
+  background: var(--bg);
+  color: #96bdaa;
+}
+@media (forced-colors: active) {
+  .company-mark {
+    background: Canvas;
+    fill: LinkText;
+  }
+}
+details:first-child :is(.meta, .company-mark),
+details[open] :is(.record-name, .company-mark),
+summary:focus-visible .company-mark {
+  color: var(--mint);
+}
 .record-name {
+  grid-area: 1 / entry;
   font-size: clamp(21px, 1.65vw, 28px);
   font-weight: 470;
   line-height: 1.26;
@@ -516,17 +580,23 @@ small {
 .plus {
   height: 20px;
   width: 20px;
-  grid-area: 1/3;
-  background:
-    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+  grid-area: 1 / action;
+  display: grid;
+  place-items: center;
   color: var(--mint);
 }
-[open] .plus {
-  transform: rotate(45deg);
+[data-mode='enhanced'] .plus::before,
+[data-mode='enhanced'] .plus::after {
+  content: '';
+  grid-area: 1 / 1;
+  height: 100%;
+  border-left: 2px solid;
 }
-[open] .record-name {
-  color: var(--mint);
+[data-mode='enhanced'] .plus::after {
+  transform: rotate(90deg);
+}
+[data-mode='enhanced'] [open] .plus::before {
+  transform: scaleY(0);
 }
 .prose {
   font-size: clamp(17px, 1.26vw, 21px);
@@ -537,7 +607,12 @@ small {
   overflow-wrap: anywhere;
 }
 details .prose {
+  max-width: none;
   padding-bottom: 32px;
+}
+details .prose p {
+  grid-column: entry / -1;
+  max-width: 64ch;
 }
 .prose p + p {
   margin-top: 1em;
@@ -583,7 +658,8 @@ article h3 {
   margin: 10px 0 16px;
 }
 .about p,
-article p {
+article p,
+details p {
   text-wrap: pretty;
 }
 .stack {
@@ -601,11 +677,6 @@ article p {
 }
 dt {
   color: var(--mint);
-}
-@media (forced-colors: active) {
-  .plus::before {
-    content: '+';
-  }
 }
 .links a {
   font-size: clamp(21px, 2vw, 35px);
@@ -648,6 +719,7 @@ footer svg {
   a:hover,
   button:hover,
   summary:hover,
+  summary:hover .company-mark,
   .intro p a:hover,
   .prose a:hover {
     color: var(--mint);
@@ -849,14 +921,37 @@ footer svg {
     font-size: 43px;
     margin-top: 10px;
   }
+  .journey .chapter-title {
+    margin-bottom: 8px;
+  }
+  .records {
+    margin-top: 0;
+  }
   .all-roles {
-    margin: 8px 0 -12px;
+    margin-top: 8px;
   }
   .links a {
     font-size: 25px;
   }
 }
+@media (min-width: 500px) and (max-width: 960px) {
+  .journey .chapter-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .journey .eyebrow {
+    width: 100%;
+  }
+}
 @media (min-width: 500px) and (max-width: 960px) and (max-height: 430px) {
+  .chapter.journey {
+    padding-block: 26px;
+  }
+  summary {
+    padding-block: 14px;
+  }
   .interactive nav.open {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1002,13 +1097,6 @@ footer svg {
     min-height: 34px;
     padding: 6px 12px;
   }
-  .journey summary {
-    grid-template-columns: 1fr auto;
-    gap: 6px;
-  }
-  .journey .plus {
-    grid-area: 1/2/3/3;
-  }
   .stack {
     grid-template-columns: 1fr;
     gap: 4px;
@@ -1021,6 +1109,22 @@ footer svg {
   }
   footer {
     font-size: 11px;
+  }
+}
+@media (max-width: 499px) {
+  .records {
+    --columns: [mark] 40px [dates entry] minmax(0, 1fr) [action] auto;
+  }
+  summary {
+    padding-block: 22px;
+    row-gap: 6px;
+  }
+  .company-mark,
+  .plus {
+    grid-row: 1 / 3;
+  }
+  .record-name {
+    grid-row: 2;
   }
 }
 @media (max-width: 450px) {
@@ -1054,6 +1158,12 @@ footer svg {
   }
 }
 @media (max-width: 365px) {
+  .records {
+    --gutter: 10px;
+  }
+  .record-name small {
+    font-size: 15px;
+  }
   .controls {
     gap: 6px;
   }
@@ -1148,7 +1258,7 @@ footer svg {
   :root.interactive:focus-within {
     scroll-behavior: smooth;
   }
-  details[open] .prose {
+  details[open] .prose p {
     animation: reveal 0.24s ease-out;
   }
   @keyframes reveal {
@@ -1159,7 +1269,8 @@ footer svg {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  .plus::before {
     transition: none !important;
   }
 }
@@ -1292,25 +1403,39 @@ footer svg {
   text-transform: uppercase;
 }
 [data-mode='lofi'] .records {
+  --columns: [mark] 46px [dates] 120px [entry] minmax(0, 1fr) [action] auto;
+  --axis: 3px;
+  --rail: #527560;
+  --gutter: 16px;
   margin: 0;
 }
 [data-mode='lofi'] summary {
-  grid-template-columns: 22px minmax(140px, 23%) 1fr;
   padding: 10px 0;
-  gap: 12px;
+}
+[data-mode='lofi'] summary::after {
+  content: '';
+  position: absolute;
+  grid-column: mark / span 1;
+  left: var(--axis);
+  top: 50%;
+  width: 10px;
+  border-top: 1px solid var(--rail);
+}
+[data-mode='lofi'] .company-mark {
+  justify-self: end;
+  width: 24px;
+  height: 16px;
+  padding: 0;
 }
 [data-mode='lofi'] .plus {
-  grid-area: 1/1;
   height: auto;
   width: auto;
-  transform: none;
-  background: none;
 }
 [data-mode='lofi'] .plus::before {
-  content: '+';
+  content: '[+]';
 }
 [data-mode='lofi'] [open] .plus::before {
-  content: '−';
+  content: '[-]';
 }
 [data-mode='lofi'] .record-name {
   font: 15px/1.5 var(--mono);
@@ -1321,7 +1446,10 @@ footer svg {
   margin: 0;
 }
 [data-mode='lofi'] details .prose {
-  padding: 12px 0 22px 34px;
+  max-width: none;
+  padding: 4px 0 22px;
+}
+[data-mode='lofi'] details[open] .prose p {
   animation: none;
 }
 [data-mode='lofi'] .all-roles {
@@ -1356,22 +1484,18 @@ footer svg {
   [data-mode='lofi'] .manhead span:last-child {
     display: none;
   }
-  [data-mode='lofi'] summary {
-    grid-template-columns: 12px 1fr;
-    gap: 2px 12px;
-  }
-  [data-mode='lofi'] .plus {
-    grid-area: 1/1/3/2;
-  }
-  [data-mode='lofi'] summary :is(.meta, .record-name) {
-    grid-column: 2;
-  }
   [data-mode='lofi'] .intro p,
   [data-mode='lofi'] .prose {
     font-size: 15px;
   }
-  [data-mode='lofi'] details .prose {
-    padding-left: 0;
+}
+@media (max-width: 499px) {
+  [data-mode='lofi'] .records {
+    --columns: [mark] 42px [dates entry] minmax(0, 1fr) [action] auto;
+    --gutter: 10px;
+  }
+  [data-mode='lofi'] summary {
+    row-gap: 2px;
   }
 }
 [data-mode='lofi'] .ascii {
