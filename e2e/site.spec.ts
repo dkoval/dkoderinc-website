@@ -253,6 +253,44 @@ test.describe('without JavaScript', () => {
 
 test.describe('touch', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 568 } });
+  test('the timeline keeps every role and the bulk control separately tappable', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#journey');
+    const all = page.locator('.all-roles');
+    const roles = page.locator('#roles details');
+    for (const edition of ['Enhanced', 'Lo-Fi'] as const) {
+      await mode(page, edition).tap();
+      await page.evaluate(() => document.fonts.ready);
+      const overlap = await roles.evaluateAll((items) =>
+        items.some((row) => {
+          const date = row.querySelector('.meta')!.getBoundingClientRect();
+          const name = row.querySelector('.record-name')!.getBoundingClientRect();
+          const mark = row.querySelector('.company-mark')!.getBoundingClientRect();
+          return date.bottom > name.top || mark.right > Math.min(date.left, name.left);
+        }),
+      );
+      expect(overlap, edition).toBe(false);
+
+      // The first row used to cover the bottom edge of the bulk control.
+      const box = (await all.boundingBox())!;
+      await all.tap({ position: { x: box.width / 2, y: box.height - 2 } });
+      await expect(all).toHaveAttribute('aria-expanded', 'true');
+      await all.tap();
+      for (const role of await roles.all()) {
+        const mark = role.locator('.company-mark');
+        await expect(mark).toHaveAttribute('aria-hidden', 'true');
+        await mark.tap();
+        await expect(role).toHaveJSProperty('open', true);
+        await role.locator('summary').tap();
+        await expect(role).toHaveJSProperty('open', false);
+      }
+      await page.setViewportSize({ width: 568, height: 320 });
+      await page.locator('#journey').evaluate((section) => section.scrollIntoView());
+      await expect(roles.first().locator('summary')).toBeInViewport({ ratio: 1 });
+      await page.setViewportSize({ width: 320, height: 568 });
+    }
+  });
+
   test('each portrait bar is a separate touch target in both modes', async ({ page }) => {
     await page.goto('/');
     const styles = page.getByRole('radiogroup', { name: 'Portrait style' });
