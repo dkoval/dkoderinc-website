@@ -60,7 +60,10 @@ function readingAnchor(keepParagraph = false) {
     }
   }
   const line = Math.max(top + 20, innerHeight * 0.27);
-  const section = sections.findLast((item) => item.getBoundingClientRect().top <= line) ?? sections[0];
+  const index = sections.findLastIndex((item) => item.getBoundingClientRect().top <= line);
+  const section = sections[index] ?? sections[0];
+  // The reading line can fall on a landscape after the preceding text is gone.
+  if (section.getBoundingClientRect().bottom <= top) return sections[index + 1] ?? section;
   return (
     [...section.querySelectorAll('article, details')].find((item) => {
       const rect = item.getBoundingClientRect();
@@ -229,10 +232,40 @@ function portraitReady(draw?: DrawPortrait) {
   renderPortrait();
 }
 
+// A hidden lazy image can still be revalidated on a Lo-Fi reload. Give the
+// browser the URL only near a visible print and keep the text if it fails.
+function loadScenes(entries: IntersectionObserverEntry[], observer: IntersectionObserver) {
+  for (const { target, isIntersecting } of entries) {
+    const url = target.getAttribute('data-scene');
+    if (!isIntersecting || !url || root.dataset.mode !== 'enhanced') continue;
+    observer.unobserve(target);
+    target.removeAttribute('data-scene');
+    const image = new Image();
+    image.alt = '';
+    image.onload = () => target.prepend(image);
+    image.src = url;
+  }
+}
+
+// Skip the previous print under the sticky header on direct chapter visits.
+const scenes = typeof IntersectionObserver === 'function'
+  ? new IntersectionObserver(loadScenes, { rootMargin: '-104px 0px 240px' })
+  : null;
+
+// A slow print must not delay pageshow and restore a bookmark after the
+// visitor has already started scrolling.
+function watchScenes() {
+  if (!scenes || document.readyState !== 'complete') return;
+  if (root.dataset.mode === 'lofi') scenes.disconnect();
+  else document.querySelectorAll('[data-scene]').forEach((item) => scenes.observe(item));
+}
+window.addEventListener('load', watchScenes);
+
 function updateMode() {
   const mode = root.dataset.mode;
   choices.forEach((button) => button.setAttribute('aria-pressed', String(mode === button.dataset.choice)));
   renderPortrait();
+  watchScenes();
   if (mode === 'enhanced' && !drawPortrait) {
     import('./portrait')
       .then(({ mount }) => {

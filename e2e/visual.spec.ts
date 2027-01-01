@@ -78,9 +78,11 @@ test('recruiter reading path', async ({ page }) => {
   await page.goto('/#about');
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator('#about h2')).toBeInViewport();
+  await expect(page.locator('#about + .landscape img')).toBeVisible();
   await review(page, 'about.png');
   await page.goto('/#skills');
   await expect(page.locator('#skills h2')).toBeInViewport();
+  await expect(page.locator('#skills + .landscape img')).toBeVisible();
   await review(page, 'skills.png');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#journey');
@@ -94,6 +96,7 @@ test('featured work in both editions', async ({ page }) => {
   await page.goto('/#work');
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator('#work h2')).toBeInViewport();
+  await expect(page.locator('#work + .landscape img')).toBeVisible();
   await review(page, 'work.png');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#work');
@@ -101,10 +104,26 @@ test('featured work in both editions', async ({ page }) => {
   await review(page, 'work-mobile.png');
   await page.goto('/#trade-search');
   await expect(page.locator('#trade-search h3')).toBeInViewport();
+  await expect(page.locator('#work + .landscape img')).toBeVisible();
   await review(page, 'trade-search.png');
   await page.getByRole('button', { name: 'Lo-Fi' }).click();
   await page.goto('/#work');
   await page.mouse.move(0, 0);
   await expect(page.locator('#payments h3')).toBeInViewport();
   await review(page, 'work-lofi.png');
+});
+
+test('phone illustrations in Enhanced and the compact Lo-Fi ending', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  for (const id of ['about', 'work', 'journey', 'skills', 'contact']) {
+    const scene = page.locator(`#${id} + .landscape`);
+    await scene.scrollIntoViewIfNeeded();
+    await expect(scene.locator('img')).toBeVisible();
+    await review(scene, `landscape-${id}-Enhanced.png`);
+  }
+  await page.getByRole('button', { name: 'Lo-Fi' }).click();
+  await page.goto('/#contact');
+  await expect(page.locator('footer')).toBeInViewport();
+  await review(page, 'contact-lofi.png');
 });

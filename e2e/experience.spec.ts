@@ -148,7 +148,7 @@ test('legacy project links lead to the relevant experience', async ({ page }) =>
   }
 });
 
-test('manual shows a text portrait without font or image downloads', async ({ page }) => {
+test('the manual keeps the text portrait and uses dashed rules without downloading artwork', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Lo-Fi' }).click();
@@ -161,7 +161,65 @@ test('manual shows a text portrait without font or image downloads', async ({ pa
   await expect(page.locator('pre')).toBeVisible();
   await page.getByRole('button', { name: 'Remix portrait' }).click();
   await expect(page.locator('.render-name')).toHaveText('Blocks');
+  for (const chapter of await page.locator('.chapter').all()) {
+    await chapter.scrollIntoViewIfNeeded();
+    await expect(chapter).toHaveCSS('border-top-style', 'dashed');
+  }
+  await expect(page.locator('.landscape:visible')).toHaveCount(0);
   expect(assets).toEqual([]);
+});
+
+test('each chapter ends in a decorative landscape that loads as it comes into view', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Remix portrait' })).toBeVisible();
+  const scenes = page.locator('.chapter + .landscape[aria-hidden="true"]');
+  await expect(scenes).toHaveCount(5);
+  await expect(scenes.locator('img')).toHaveCount(0);
+  for (const scene of await scenes.all()) {
+    await scene.scrollIntoViewIfNeeded();
+    const print = scene.locator('img');
+    await expect(print).toBeVisible();
+    await expect(scene.locator('span')).toBeHidden();
+    await expect(print).toHaveAttribute('alt', '');
+    expect(await print.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  }
+  await selectMode(page, 'Lo-Fi');
+  await expect(page.locator('.landscape:visible')).toHaveCount(0);
+  await selectMode(page, 'Enhanced');
+  await expect(page.locator('.landscape img:visible')).toHaveCount(5);
+});
+
+test('a slow or failed landscape cannot delay the bookmark or remove the text drawing', async ({ page }) => {
+  let release!: () => void;
+  const hold = new Promise<void>((resolve) => (release = resolve));
+  const workstation = '**/scenes/workstation.webp';
+  await page.route(workstation, async (route) => {
+    await hold;
+    await route.abort();
+  });
+  const requested = page.waitForRequest(workstation);
+  await page.goto('/#about', { waitUntil: 'domcontentloaded' });
+  const scene = page.locator('#about + .landscape');
+  const url = (await requested).url();
+  await page.waitForLoadState('load', { timeout: 5000 });
+  const failed = page.waitForEvent('requestfailed', (request) => request.url() === url);
+  release();
+  await failed;
+  await expect(scene.locator('span')).toBeVisible();
+  await expect(scene.locator('img')).toHaveCount(0);
+});
+
+test('switching over the bridge keeps the next visible chapter in view', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#work');
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('#work + .landscape').evaluate((el) => el.scrollIntoView());
+  await expect(page.locator('#journey h2')).toBeInViewport();
+  await expect(page.locator('nav [aria-current]')).toHaveAttribute('href', '#journey');
+  await selectMode(page, 'Lo-Fi');
+  await expect(page.locator('#journey h2')).toBeInViewport();
 });
 
 test('mode changes preserve anchors near the bottom, even where the scroll range is clamped', async ({
