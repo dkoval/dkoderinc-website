@@ -311,6 +311,9 @@ test('Lo-Fi can remix the portrait when canvas is unavailable', async ({ page })
   await expect(face.locator('svg path').first()).toBeVisible();
   await remix.click();
   await expect(page.locator('.render-name')).toHaveText('ASCII');
+  const highlights = (await face.locator('span').last().textContent())!.split('\n');
+  expect(highlights[22][46]).toBe('*');
+  expect(highlights[24][65]).toBe('*');
   await remix.click();
   await expect(page.locator('.render-name')).toHaveText('Binary');
   await expect(face).toHaveText(original!);

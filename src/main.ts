@@ -117,7 +117,10 @@ window.addEventListener('pageshow', async () => {
 
 const remix = document.querySelector<HTMLElement>('.remix')!;
 const ascii = document.querySelector<HTMLElement>('.ascii')!;
-const original = ascii.textContent!;
+const textPrint = ascii.textContent!;
+// The two asterisks replace Z in the ASCII edition only. Binary and Blocks
+// use the original brightness of those cells.
+const original = textPrint.replaceAll('*', 'Z');
 const tones = ' .:-=+tioxwk0Z8W%#@';
 const portraits = [
   { enhanced: 'ASCII', lofi: 'Binary', palette: ' 100110100111010100' },
@@ -182,11 +185,13 @@ function typesetPortrait() {
 
   // Binary and ASCII use one text layer per pair of tones.
   const { lofi, palette } = portrait;
+  const grid = lofi === 'ASCII' ? textPrint : original;
   const layers = Array.from({ length: 9 }, (_, i) => {
     const layer = document.createElement('span');
     const tone = (i + 1) / 9;
     layer.style.opacity = String(lofi === 'ASCII' ? tone ** 0.78 : tone);
-    layer.textContent = original.replace(/\S/g, (glyph) => {
+    layer.textContent = grid.replace(/\S/g, (glyph) => {
+      if (glyph === '*') return i === 8 ? '*' : ' ';
       const level = tones.indexOf(glyph);
       return Math.ceil(level / 2) === i + 1 ? palette[level] : ' ';
     });
