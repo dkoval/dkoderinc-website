@@ -340,17 +340,25 @@ test('switching before the portrait module arrives cannot break Remix', async ({
   await expect(page.locator('.render-name')).toHaveText('ASCII');
 });
 
-test('Lo-Fi Blocks stays aligned when spaces and block characters have different widths', async ({ page }) => {
+test('Lo-Fi remixes stay on the same grid when space widths change', async ({ page }) => {
   await page.setViewportSize({ width: 448, height: 794 });
   await page.addInitScript(() => localStorage.setItem('dkoder-mode', 'lofi'));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Remix portrait' }).click();
   const face = page.locator('.ascii');
-  await expect(face).toHaveAttribute('data-style', 'Blocks');
-  const reference = await face.screenshot();
-  // Simulate a fallback font's unequal advances without relying on a particular OS font.
-  await page.addStyleTag({ content: '.ascii { word-spacing: 0.25ch }' });
-  expect((await face.screenshot()).equals(reference)).toBe(true);
+  await expect(face).toHaveAttribute('data-style', 'Binary');
+  const bounds = await face.boundingBox();
+  for (const name of ['Binary', 'Blocks', 'ASCII']) {
+    await page.getByRole('radio', { name, exact: true }).check();
+    await expect(face).toHaveAttribute('data-style', name);
+    expect(await face.boundingBox()).toEqual(bounds);
+    const reference = await face.screenshot();
+    // Uneven advances used to pull the lighter and darker glyphs apart.
+    const spacing = await page.addStyleTag({
+      content: '.ascii, .ascii text { word-spacing: 0.25ch }',
+    });
+    expect.soft((await face.screenshot()).equals(reference), name).toBe(true);
+    await spacing.evaluate((style) => (style as HTMLStyleElement).remove());
+  }
 });
 
 test('Lo-Fi can remix the portrait when canvas is unavailable', async ({ page }) => {
@@ -359,22 +367,33 @@ test('Lo-Fi can remix the portrait when canvas is unavailable', async ({ page })
   });
   await page.goto('/');
   await expect(page.locator('.print')).toBeVisible();
+  const face = page.locator('.ascii');
+  const drawing = (await face.textContent())!.replace(/\s/g, '');
   await page.getByRole('button', { name: 'Lo-Fi' }).click();
-  const face = page.locator('pre');
-  const original = await face.textContent();
+  const original = (await face.textContent())!;
   const remix = page.getByRole('button', { name: 'Remix portrait' });
   await expect(page.locator('.render-name')).toHaveText('Binary');
+  expect(original).toMatch(/^[01]+$/);
+  expect(original).toHaveLength(drawing.length);
+  const bytes = original.slice(0, 96).match(/.{8}/g)!;
+  expect(bytes.map((byte) => String.fromCharCode(parseInt(byte, 2))).join('')).toBe('Dmytro Koval');
   await remix.click();
   await expect(page.locator('.render-name')).toHaveText('Blocks');
   await expect(face.locator('svg path').first()).toBeVisible();
+  await expect(face).toHaveText('');
   await remix.click();
   await expect(page.locator('.render-name')).toHaveText('ASCII');
-  const highlights = (await face.locator('span').last().textContent())!.split('\n');
-  expect(highlights[22][46]).toBe('*');
-  expect(highlights[24][65]).toBe('*');
+  await expect(face).toHaveText(drawing);
+  // The two catchlights follow the tilt of the cap at cells (61, 30) and (82, 32).
+  const highlights = await face.locator('text').evaluate((text) => {
+    const xs = text.getAttribute('x')!.split(' ').map(Number);
+    const ys = text.getAttribute('y')!.split(' ').map(Number);
+    return [...text.textContent!].flatMap((glyph, i) => glyph === '*' ? [[xs[i], ys[i]]] : []);
+  });
+  expect(highlights).toEqual([[732, 495], [984, 527]]);
   await remix.click();
   await expect(page.locator('.render-name')).toHaveText('Binary');
-  await expect(face).toHaveText(original!);
+  await expect(face).toHaveText(original);
 });
 
 test('audio is generated only for intentional actions while sound is enabled', async ({ page }) => {

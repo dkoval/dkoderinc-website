@@ -1,3 +1,4 @@
+import { typesetPortrait } from './lofi-portrait';
 import { initSound } from './sound';
 import type { DrawPortrait } from './portrait';
 
@@ -120,19 +121,14 @@ window.addEventListener('pageshow', async () => {
 
 const remix = document.querySelector<HTMLElement>('.remix')!;
 const ascii = document.querySelector<HTMLElement>('.ascii')!;
-const textPrint = ascii.textContent!;
-// The two asterisks replace Z in the ASCII edition only. Binary and Blocks
-// use the original brightness of those cells.
-const original = textPrint.replaceAll('*', 'Z');
-const tones = ' .:-=+tioxwk0Z8W%#@';
 const portraits = [
-  { enhanced: 'ASCII', lofi: 'Binary', palette: ' 100110100111010100' },
+  { enhanced: 'ASCII', lofi: 'Binary' },
   { enhanced: 'Scanlines', lofi: 'Blocks' },
-  { enhanced: 'Matrix', lofi: 'ASCII', palette: tones },
+  { enhanced: 'Matrix', lofi: 'ASCII' },
 ] as const;
 let position = 0;
 let drawPortrait: DrawPortrait | undefined;
-let blocks: SVGSVGElement | undefined;
+let drawText: ReturnType<typeof typesetPortrait> | undefined;
 
 const picker = remix.querySelector('.ticks')!;
 const portraitChoices = portraits.map((_, index) => {
@@ -143,65 +139,6 @@ const portraitChoices = portraits.map((_, index) => {
   picker.append(choice);
   return choice;
 });
-
-// A fallback font can give ░▒▓█ different widths from spaces. Place the cells
-// on the original text grid and group them by tone to keep the DOM small.
-function blockPortrait() {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  const rows = original.split('\n');
-  svg.setAttribute('viewBox', `0 0 112 ${rows.length}`);
-  svg.setAttribute('preserveAspectRatio', 'none');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.style.height = `${rows.length}lh`;
-
-  const paths = Array<string>(tones.length).fill('');
-  for (const [y, row] of rows.entries()) {
-    for (let x = 0; x < row.length; x++) {
-      const level = tones.indexOf(row[x]);
-      if (level > 0) paths[level] += `M${x} ${y}h1v1h-1z`;
-    }
-  }
-
-  // Opaque shades prevent bright seams between adjacent cells in WebKit.
-  const canMix = CSS.supports('color', 'color-mix(in srgb, black, white)');
-  for (const [level, cells] of paths.entries()) {
-    if (!cells) continue;
-    const path = document.createElementNS(ns, 'path');
-    path.setAttribute('d', cells);
-    const tone = (level / (tones.length - 1)) ** 1.28;
-    if (canMix) path.style.fill = `color-mix(in srgb, currentColor ${tone * 100}%, var(--bg))`;
-    else path.style.fillOpacity = String(tone);
-    svg.append(path);
-  }
-  return svg;
-}
-
-function typesetPortrait() {
-  const portrait = portraits[position];
-  ascii.dataset.style = portrait.lofi;
-  if (portrait.lofi === 'Blocks') {
-    blocks ??= blockPortrait();
-    ascii.replaceChildren(blocks);
-    return;
-  }
-
-  // Binary and ASCII use one text layer per pair of tones.
-  const { lofi, palette } = portrait;
-  const grid = lofi === 'ASCII' ? textPrint : original;
-  const layers = Array.from({ length: 9 }, (_, i) => {
-    const layer = document.createElement('span');
-    const tone = (i + 1) / 9;
-    layer.style.opacity = String(lofi === 'ASCII' ? tone ** 0.78 : tone);
-    layer.textContent = grid.replace(/\S/g, (glyph) => {
-      if (glyph === '*') return i === 8 ? '*' : ' ';
-      const level = tones.indexOf(glyph);
-      return Math.ceil(level / 2) === i + 1 ? palette[level] : ' ';
-    });
-    return layer;
-  });
-  ascii.replaceChildren(...layers);
-}
 
 function renderPortrait() {
   const mode = root.dataset.mode === 'lofi' ? 'lofi' : 'enhanced';
@@ -215,8 +152,10 @@ function renderPortrait() {
     choice.checked = index === position;
   });
   remix.querySelector('.render-name')!.textContent = portrait[mode];
-  if (mode === 'lofi') typesetPortrait();
-  else drawPortrait?.(portrait.enhanced);
+  if (mode === 'lofi') {
+    drawText ??= typesetPortrait(ascii);
+    drawText(portrait.lofi);
+  } else drawPortrait?.(portrait.enhanced);
 }
 
 function selectPortrait(index: number) {

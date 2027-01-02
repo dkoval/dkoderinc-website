@@ -1646,34 +1646,57 @@ footer > span {
   }
 }
 [data-mode='lofi'] .ascii {
-  display: grid !important;
+  --print-width: min(32vw, 302.4px);
+  display: block !important;
   position: absolute;
   top: 84px;
   right: 0;
   margin: 0;
-  font: bold min(0.48vw, 4.5px) / 0.94 var(--mono);
-  width: 112ch;
+  width: var(--print-width);
+  height: calc(var(--print-width) * 5 / 6);
+  overflow: hidden;
+  /* Match the 144 × 84 plain-text fallback to the same frame. */
+  font: bold calc(var(--print-width) / 86.4) / 0.857 var(--mono);
   font-variant-ligatures: none;
   text-align: left;
-  color: #c1ffc2;
-  text-shadow: 0 0 0.14em, 0 0 0.32em;
+  color: #c1f4be;
   pointer-events: none;
   user-select: none;
-}
-[data-mode='lofi'] .ascii span {
-  grid-area: 1 / 1;
 }
 .ascii svg {
   display: block;
   width: 100%;
-  min-width: 0;
-  height: auto;
+  height: 100%;
   background: var(--bg);
-  color: #a5e8b3;
   forced-color-adjust: none;
   fill: currentColor;
   stroke: none;
+  font-size: 20px;
+  text-rendering: geometricPrecision;
+}
+.ascii[data-style='Binary'] svg {
+  color: #98ffd7;
+}
+.ascii g {
   shape-rendering: crispEdges;
+}
+/* Dark type keeps highlights and shadows in the drawing visible. */
+.ascii text {
+  fill: var(--bg);
+  fill-opacity: 0.31;
+}
+.ascii[data-style='ASCII'] text {
+  font-weight: 400;
+  fill-opacity: 0.36;
+}
+/* At just two or three pixels per row, keep gaps from turning into stripes. */
+@media (max-resolution: 1.5dppx) {
+  .ascii[data-style] text {
+    fill-opacity: 0.24;
+  }
+}
+.ascii[data-style='Blocks'] svg {
+  color: #a5e8b3;
 }
 [data-mode='lofi'] .intro p {
   max-width: 57%;
@@ -1681,8 +1704,8 @@ footer > span {
 }
 @media (max-width: 720px) and (min-height: 501px), (max-width: 499px) {
   [data-mode='lofi'] .ascii {
+    --print-width: min(70vw, 268.8px);
     position: static;
-    font-size: min(1.05vw, 4px);
     margin: -20px auto 16px;
   }
   [data-mode='lofi'] .hero {
@@ -1747,8 +1770,8 @@ footer > span {
     margin-bottom: 8px;
   }
   [data-mode='lofi'] .ascii {
+    --print-width: min(32vw, 201.6px);
     top: 40px;
-    font-size: min(0.48vw, 3px);
   }
   [data-mode='lofi'] .role {
     margin: 3px 0 10px;
