@@ -1659,7 +1659,7 @@ footer > span {
   font: bold calc(var(--print-width) / 86.4) / 0.857 var(--mono);
   font-variant-ligatures: none;
   text-align: left;
-  color: #c1f4be;
+  color: #a5e8b3;
   pointer-events: none;
   user-select: none;
 }
@@ -1673,9 +1673,6 @@ footer > span {
   stroke: none;
   font-size: 20px;
   text-rendering: geometricPrecision;
-}
-.ascii[data-style='Binary'] svg {
-  color: #98ffd7;
 }
 .ascii g {
   shape-rendering: crispEdges;
@@ -1694,9 +1691,6 @@ footer > span {
   .ascii[data-style] text {
     fill-opacity: 0.24;
   }
-}
-.ascii[data-style='Blocks'] svg {
-  color: #a5e8b3;
 }
 [data-mode='lofi'] .intro p {
   max-width: 57%;
