@@ -51,10 +51,9 @@ export function mount(ready: (draw?: DrawPortrait) => void) {
 }
 
 // The two eye openings in the reference photo have different widths and tilts.
-// Each hand-set row follows the 180-column print. The * catches the light.
 const eyes = [
-  { x: 73.75, y: 58, slope: 0.04, row: 'o+xokx*:xok+' },
-  { x: 99.5, y: 62, slope: 0.14, row: 'oxook*.+xoxx' },
+  { x: 73.75, y: 58, slope: 0.04 },
+  { x: 99.5, y: 62, slope: 0.14 },
 ];
 const eyeBand = { left: 60, top: 50, width: 54, height: 20 };
 const cell = 8;
@@ -95,33 +94,72 @@ function sampleEyes(image: HTMLImageElement, grid: CanvasRenderingContext2D) {
   return { strip, left, top };
 }
 
-// Average a 4×4 block per cell so the halftone dots don't alias into stripes.
+// Scanlines use disjoint 4 × 4 samples. For ASCII, move the same window
+// by two pixels so fine shading survives between rows of characters.
+function sampleTones(pixels: Uint8ClampedArray, step: 2 | 4) {
+  const side = 720 / step;
+  const tones = new Float32Array(side * side);
+  const inset = (4 - step) / 2;
+  for (let y = inset; y < side - inset; y++) {
+    for (let x = inset; x < side - inset; x++) {
+      const left = x * step - inset;
+      const top = y * step - inset;
+      const i = y * side + x;
+      for (let row = top; row < top + 4; row++) {
+        for (let col = left; col < left + 4; col++) {
+          tones[i] += pixels[4 * (row * 720 + col) + 1] / (16 * 255);
+        }
+      }
+    }
+  }
+
+  // Open the shadows under the cap at both resolutions.
+  const scale = 4 / step;
+  for (const eye of eyes) {
+    const cx = Math.floor(eye.x) * scale;
+    const cy = eye.y * scale;
+    for (let y = -8 * scale; y <= 8 * scale; y++) {
+      for (let x = -13 * scale; x <= 13 * scale; x++) {
+        const weight = Math.max(0, 1 - (x / (13 * scale)) ** 2 - (y / (8 * scale)) ** 2);
+        const i = (cy + y) * side + cx + x;
+        tones[i] += 1.1 * weight * tones[i] * (1 - tones[i]);
+      }
+    }
+  }
+  return tones;
+}
+
+// Keep the fine print for subsequent remixes. Dark areas let more of the
+// green lettering through, while highlights follow the source closely.
+function asciiShading(pixels: Uint8ClampedArray) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 360;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const tones = sampleTones(pixels, 2);
+  const layer = ctx.createImageData(360, 360);
+  for (let i = 0; i < tones.length; i++) {
+    const light = Math.min(1, 1.16 * tones[i] ** 0.84);
+    const alpha = 0.6 + 0.4 * light;
+    const value = light / alpha;
+    layer.data[4 * i] = 161 * value;
+    layer.data[4 * i + 1] = 255 * value;
+    layer.data[4 * i + 2] = 210 * value;
+    layer.data[4 * i + 3] = 255 * alpha;
+  }
+  ctx.putImageData(layer, 0, 0);
+  return canvas;
+}
+
 function samplePrint(image: HTMLImageElement) {
   const sample = document.createElement('canvas');
   sample.width = sample.height = 720;
   const grid = sample.getContext('2d')!;
   grid.drawImage(image, 0, 0, 720, 720);
   const pixels = grid.getImageData(0, 0, 720, 720).data;
-  const tones = new Float32Array(180 * 180);
-  for (let y = 0; y < 720; y++) {
-    for (let x = 0; x < 720; x++) {
-      const green = pixels[4 * (y * 720 + x) + 1];
-      tones[(y >> 2) * 180 + (x >> 2)] += green / (16 * 255);
-    }
-  }
-  // Lighten the surrounding characters under the cap's shadow.
-  for (const eye of eyes) {
-    const cx = Math.floor(eye.x);
-    const cy = eye.y;
-    for (let y = -8; y <= 8; y++) {
-      for (let x = -13; x <= 13; x++) {
-        const weight = Math.max(0, 1 - (x / 13) ** 2 - (y / 8) ** 2);
-        const i = (cy + y) * 180 + cx + x;
-        tones[i] += 1.1 * weight * tones[i] * (1 - tones[i]);
-      }
-    }
-  }
-  return { tones, detail: sampleEyes(image, grid) };
+  const tones = sampleTones(pixels, 4);
+  const detail = sampleEyes(image, grid);
+  return { tones, detail, shading: asciiShading(pixels) ?? image, image };
 }
 
 // Below three device pixels per line, filter the grid before the browser
@@ -130,56 +168,77 @@ function printSize() {
   return portrait.offsetWidth * devicePixelRatio < 540 ? 360 : printSide;
 }
 
-// Subdue the bright halftone dots beneath the text so they don't read as
-// extra reflections beside the asterisks.
-function shadeIrises(ctx: CanvasRenderingContext2D) {
-  const radius = 2.4 * cell;
-  for (const eye of eyes) {
-    const x = Math.round(eye.x) * cell;
-    const y = eye.y * cell;
-    const shade = ctx.createRadialGradient(x, y, 5, x, y, radius);
-    shade.addColorStop(0, '#10241a');
-    shade.addColorStop(1, '#10241a00');
-    ctx.fillStyle = shade;
-    ctx.globalAlpha = 0.76;
-    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-  }
-}
+const chars = '.:-=+xok08%W#@';
+const lineHeight = 12;
 
-const chars = '.:=+xok0%W#@';
+type PrintSamples = ReturnType<typeof samplePrint>;
 
-function drawGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, value: number) {
-  const tone = Math.min(1, value ** 0.62 * 1.09);
-  let glyph = chars[Math.round(tone * (chars.length - 1))];
-  let alpha = tone * 0.93;
-  let baseline = y * cell + 13;
+function drawAscii(ctx: CanvasRenderingContext2D, { tones, shading, image, detail }: PrintSamples) {
+  // Let more of the fine shading show through near the eyes and smile.
+  const ground = ctx.createRadialGradient(692, 578, 115, 692, 578, 305);
+  ground.addColorStop(0, 'rgba(0,0,0,0.8)');
+  ground.addColorStop(1, 'rgba(0,0,0,0.55)');
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, 0, printSide, printSide);
 
-  const { left, top, width, height } = eyeBand;
-  if (y >= top && y < top + height && x >= left && x < left + width) {
-    // The pupils fall between double rows. Ease the type onto each
-    // lid and back to the regular baseline towards the cheek.
-    const eye = eyes[x < left + width / 2 ? 0 : 1];
-    const column = x - Math.round(eye.x);
-    const dx = column + 0.5;
-    const dy = y + 1 - eye.y;
-    const weight = Math.max(0, 1 - (dx / 11) ** 2 - (dy / 7) ** 2);
-    baseline -= cell * weight * (0.55 - 0.6 * dx * eye.slope);
-
-    if (y <= eye.y && eye.y < y + 2) {
-      const mark = eye.row[column + Math.floor(eye.row.length / 2)];
-      if (mark) {
-        glyph = mark;
-        const density = chars.indexOf(mark) / (chars.length - 1);
-        alpha = mark === '*' ? 0.62 : alpha * 0.35 + density * 0.65;
-      }
+  ctx.font = 'bold 15px monospace';
+  ctx.fillStyle = ink;
+  for (let y = 0; y < printSide; y += lineHeight) {
+    const row = (y + lineHeight / 2) / cell;
+    const eye = eyes.find(({ y: cy }) => cy * cell >= y && cy * cell < y + lineHeight);
+    const catchlight = eye ? Math.floor(eye.x) : -1;
+    for (let col = 0; col < 180; col++) {
+      const value = tones[Math.floor(row) * 180 + col];
+      if (value < 0.018) continue;
+      const glint = col === catchlight;
+      const face = Math.max(0, 1 - ((col + 0.5 - 86) / 38) ** 2 - ((row - 72) / 39) ** 2);
+      // Break up repeated characters in flat tones without randomising each render.
+      const grain = ((col * 13 + y * 31 + col * y * 17) % 19 - 9) / 112;
+      const tone = Math.min(1, Math.max(0, value ** 0.74 + grain));
+      const glyph = glint ? '*' : chars[Math.round(tone * (chars.length - 1))];
+      ctx.globalAlpha = glint ? 0.38 : Math.min(1, 1.15 * Math.sqrt(value)) * (1 - 0.44 * face);
+      ctx.fillText(glyph, col * cell, y + lineHeight - 1, cell);
     }
   }
-  ctx.globalAlpha = alpha;
-  ctx.fillText(glyph, x * cell, baseline, cell);
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.globalAlpha = 1;
+  ctx.drawImage(shading, 0, 0, printSide, printSide);
+  // Lay a trace of the original halftone over the type and the gaps.
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 0.16;
+  ctx.drawImage(image, 0, 0, printSide, printSide);
+  ctx.globalAlpha = 0.25;
+  ctx.drawImage(detail.strip, detail.left, detail.top);
+}
+
+function drawScanlines(ctx: CanvasRenderingContext2D, { tones, detail, image }: PrintSamples, rows: number) {
+  ctx.fillStyle = '#abffda';
+  for (let y = 0; y < 180; y += rows) {
+    for (let x = 0; x < 180; x++) {
+      const i = y * 180 + x;
+      const value = rows === 2 ? (tones[i] + tones[i + 180]) / 2 : tones[i];
+      if (value < 0.025) continue;
+      const tone = Math.min(1, Math.sqrt(value) * 1.08);
+      const height = rows * (2.3 + 4.5 * tone);
+      ctx.globalAlpha = tone;
+      ctx.fillRect(x * cell, (y + rows / 2) * cell - height / 2, cell, height);
+    }
+  }
+
+  // The coarser double rows need more of the original detail.
+  ctx.globalAlpha = rows === 2 ? 0.68 : 0.32;
+  ctx.drawImage(detail.strip, detail.left, detail.top);
+  // Tint the strokes without filling in the gaps between scanlines.
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.globalAlpha = 0.28;
+  ctx.drawImage(image, 0, 0, printSide, printSide);
+  ctx.globalAlpha = 0.72;
+  ctx.drawImage(detail.strip, detail.left, detail.top);
 }
 
 function makeRenderer(image: HTMLImageElement) {
-  const { tones, detail } = samplePrint(image);
+  const sample = samplePrint(image);
   const output = render.getContext('2d')!;
   let buffer: CanvasRenderingContext2D | null = null;
   return (mode: RenderStyle) => {
@@ -193,45 +252,10 @@ function makeRenderer(image: HTMLImageElement) {
       if (buffer) ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
     }
     ctx.clearRect(0, 0, printSide, printSide);
-    ctx.font = 'bold 15px monospace';
-    // Keep the eyelids behind the type so the face shares one character grid.
-    if (mode === 'ASCII') {
-      ctx.globalAlpha = 0.61;
-      ctx.drawImage(image, 0, 0, printSide, printSide);
-      ctx.globalAlpha = 0.72;
-      ctx.drawImage(detail.strip, detail.left, detail.top);
-      shadeIrises(ctx);
-    }
-    ctx.fillStyle = mode === 'ASCII' ? ink : '#abffda';
-    const rows = mode === 'ASCII' || size === 360 ? 2 : 1;
-    for (let y = 0; y < 180; y += rows) {
-      for (let x = 0; x < 180; x++) {
-        const i = y * 180 + x;
-        const value = rows === 2 ? (tones[i] + tones[i + 180]) / 2 : tones[i];
-        if (mode === 'ASCII') {
-          if (value >= 0.018) drawGlyph(ctx, x, y, value);
-        } else {
-          if (value < 0.025) continue;
-          // Pair rows on small displays to keep the gaps between lines.
-          const tone = Math.min(1, Math.sqrt(value) * 1.08);
-          const height = rows * (2.3 + 4.5 * tone);
-          ctx.globalAlpha = tone;
-          ctx.fillRect(x * cell, (y + rows / 2) * cell - height / 2, cell, height);
-        }
-      }
-    }
-    if (mode === 'Scanlines') {
-      // The coarser double rows need more of the original detail.
-      ctx.globalAlpha = rows === 2 ? 0.68 : 0.32;
-      ctx.drawImage(detail.strip, detail.left, detail.top);
-      // Tint the strokes without filling in the gaps between scanlines.
-      ctx.globalCompositeOperation = 'source-atop';
-      ctx.globalAlpha = 0.28;
-      ctx.drawImage(image, 0, 0, printSide, printSide);
-      ctx.globalAlpha = 0.72;
-      ctx.drawImage(detail.strip, detail.left, detail.top);
-      ctx.globalCompositeOperation = 'source-over';
-    }
+    ctx.save();
+    if (mode === 'ASCII') drawAscii(ctx, sample);
+    else drawScanlines(ctx, sample, size === 360 ? 2 : 1);
+    ctx.restore();
     if (buffer) {
       if (render.width !== size) render.width = render.height = size;
       output.clearRect(0, 0, size, size);
