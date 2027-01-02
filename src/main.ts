@@ -122,9 +122,9 @@ window.addEventListener('pageshow', async () => {
 const remix = document.querySelector<HTMLElement>('.remix')!;
 const ascii = document.querySelector<HTMLElement>('.ascii')!;
 const portraits = [
-  { enhanced: 'ASCII', lofi: 'Binary' },
   { enhanced: 'Scanlines', lofi: 'Blocks' },
-  { enhanced: 'Matrix', lofi: 'ASCII' },
+  { enhanced: 'ASCII', lofi: 'ASCII' },
+  { enhanced: 'Matrix', lofi: 'Binary' },
 ] as const;
 let position = 0;
 let drawPortrait: DrawPortrait | undefined;

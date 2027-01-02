@@ -35,15 +35,15 @@ test('Remix follows the same three positions across editions and returns to the 
   const original = await canvas.evaluateHandle((el: HTMLCanvasElement) => el.toDataURL());
   const matchesOpening = () => canvas.evaluate((el: HTMLCanvasElement, first) => el.toDataURL() === first, original);
   for (const [position, enhanced, manual] of [
-    ['0', 'ASCII', 'Binary'],
-    ['1', 'Scanlines', 'Blocks'],
-    ['2', 'Matrix', 'ASCII'],
+    ['0', 'Scanlines', 'Blocks'],
+    ['1', 'ASCII', 'ASCII'],
+    ['2', 'Matrix', 'Binary'],
   ]) {
     await expect(label).toHaveText(enhanced);
     await expect(page.locator('.remix')).toHaveAttribute('data-style', position);
     await expect(page.locator('.print')).toBeVisible({ visible: enhanced === 'Matrix' });
     await expect(canvas).toBeVisible({ visible: enhanced !== 'Matrix' });
-    if (enhanced === 'Scanlines') expect(await matchesOpening()).toBe(false);
+    if (enhanced === 'ASCII') expect(await matchesOpening()).toBe(false);
     await selectMode(page, 'Lo-Fi');
     await expect(label).toHaveText(manual);
     await expect(page.locator('.remix')).toHaveAttribute('data-style', position);
@@ -51,7 +51,7 @@ test('Remix follows the same three positions across editions and returns to the 
     await expect(label).toHaveText(enhanced);
     await button.press('Enter');
   }
-  await expect(label).toHaveText('ASCII');
+  await expect(label).toHaveText('Scanlines');
   await expect(page.locator('.remix')).toHaveAttribute('data-style', '0');
   await expect(canvas).toBeVisible();
   expect(await matchesOpening()).toBe(true);
@@ -62,7 +62,7 @@ test('portrait choices jump directly and stay in sync with Remix and mode change
   const styles = page.getByRole('radiogroup', { name: 'Portrait style' });
   const pick = (name: string) => styles.getByRole('radio', { name, exact: true });
   await expect(styles.getByRole('radio')).toHaveCount(3);
-  await expect(pick('ASCII')).toBeChecked();
+  await expect(pick('Scanlines')).toBeChecked();
   await pick('Matrix').click();
   await expect(page.locator('.print')).toBeVisible();
   await pick('Matrix').click();
@@ -70,21 +70,21 @@ test('portrait choices jump directly and stay in sync with Remix and mode change
   await expect(page.locator('.render-name')).toHaveText('Matrix');
 
   await selectMode(page, 'Lo-Fi');
+  await expect(pick('Binary')).toBeChecked();
+  await pick('Blocks').click();
+  await expect(page.locator('.ascii')).toHaveAttribute('data-style', 'Blocks');
+  await pick('Blocks').press('ArrowRight');
   await expect(pick('ASCII')).toBeChecked();
-  await pick('Binary').click();
-  await expect(page.locator('.ascii')).toHaveAttribute('data-style', 'Binary');
-  await pick('Binary').press('ArrowRight');
-  await expect(pick('Blocks')).toBeChecked();
-  await expect(pick('Blocks')).toBeFocused();
+  await expect(pick('ASCII')).toBeFocused();
   await expect(page.locator('.ascii svg')).toBeVisible();
 
   await selectMode(page, 'Enhanced');
-  await expect(pick('Scanlines')).toBeChecked();
-  await pick('Scanlines').press('ArrowLeft');
   await expect(pick('ASCII')).toBeChecked();
+  await pick('ASCII').press('ArrowLeft');
+  await expect(pick('Scanlines')).toBeChecked();
   await expect(page.locator('#render')).toBeVisible();
   await page.getByRole('button', { name: 'Remix portrait' }).click();
-  await expect(pick('Scanlines')).toBeChecked();
+  await expect(pick('ASCII')).toBeChecked();
 });
 
 for (const style of ['ASCII', 'Scanlines']) {
@@ -114,8 +114,9 @@ test('a failed portrait request leaves the smaller print and text remixes availa
   const remix = page.getByRole('button', { name: 'Remix portrait' });
   await expect(remix).toBeHidden();
   await selectMode(page, 'Lo-Fi');
-  await remix.click();
   await expect(page.locator('.render-name')).toHaveText('Blocks');
+  await remix.click();
+  await expect(page.locator('.render-name')).toHaveText('ASCII');
 });
 
 test('a role can be bookmarked and reopened from the URL', async ({ page }) => {
@@ -161,8 +162,9 @@ test('the manual keeps the text portrait and uses dashed rules without downloadi
   });
   await page.reload();
   await expect(page.locator('pre')).toBeVisible();
-  await page.getByRole('button', { name: 'Remix portrait' }).click();
   await expect(page.locator('.render-name')).toHaveText('Blocks');
+  await page.getByRole('button', { name: 'Remix portrait' }).click();
+  await expect(page.locator('.render-name')).toHaveText('ASCII');
   for (const chapter of await page.locator('.chapter').all()) {
     await chapter.scrollIntoViewIfNeeded();
     await expect(chapter).toHaveCSS('border-top-style', 'dashed');
@@ -339,7 +341,7 @@ test('switching before the portrait module arrives cannot break Remix', async ({
   await page.getByRole('button', { name: 'Enhanced' }).click();
   await expect(page.getByRole('button', { name: 'Remix portrait' })).toBeVisible();
   await expect(page.locator('#render')).toBeVisible();
-  await expect(page.locator('.render-name')).toHaveText('ASCII');
+  await expect(page.locator('.render-name')).toHaveText('Scanlines');
 });
 
 test('Lo-Fi remixes stay on the same grid when space widths change', async ({ page }) => {
@@ -347,10 +349,10 @@ test('Lo-Fi remixes stay on the same grid when space widths change', async ({ pa
   await page.addInitScript(() => localStorage.setItem('dkoder-mode', 'lofi'));
   await page.goto('/');
   const face = page.locator('.ascii');
-  await expect(face).toHaveAttribute('data-style', 'Binary');
+  await expect(face).toHaveAttribute('data-style', 'Blocks');
   const bounds = await face.boundingBox();
   const prints: Buffer[] = [];
-  for (const name of ['Binary', 'Blocks', 'ASCII']) {
+  for (const name of ['Blocks', 'ASCII', 'Binary']) {
     await page.getByRole('radio', { name, exact: true }).check();
     await expect(face).toHaveAttribute('data-style', name);
     await expect(face.locator('svg')).toHaveCSS('color', 'rgb(165, 232, 179)');
@@ -384,14 +386,7 @@ test('Lo-Fi can remix the portrait when canvas is unavailable', async ({ page })
     .join('')
     .replace(/\s/g, '');
   await page.getByRole('button', { name: 'Lo-Fi' }).click();
-  const original = (await face.textContent())!;
   const remix = page.getByRole('button', { name: 'Remix portrait' });
-  await expect(page.locator('.render-name')).toHaveText('Binary');
-  expect(original).toMatch(/^[01]+$/);
-  expect(original).toHaveLength(drawing.length);
-  const bytes = original.slice(0, 96).match(/.{8}/g)!;
-  expect(bytes.map((byte) => String.fromCharCode(parseInt(byte, 2))).join('')).toBe('Dmytro Koval');
-  await remix.click();
   await expect(page.locator('.render-name')).toHaveText('Blocks');
   await expect(face.locator('svg path').first()).toBeVisible();
   await expect(face).toHaveText('');
@@ -407,7 +402,14 @@ test('Lo-Fi can remix the portrait when canvas is unavailable', async ({ page })
   expect(highlights).toEqual([[153, 111.75], [204, 119.75]]);
   await remix.click();
   await expect(page.locator('.render-name')).toHaveText('Binary');
-  await expect(face).toHaveText(original);
+  const binary = (await face.textContent())!;
+  expect(binary).toMatch(/^[01]+$/);
+  expect(binary).toHaveLength(drawing.length);
+  const bytes = binary.slice(0, 96).match(/.{8}/g)!;
+  expect(bytes.map((byte) => String.fromCharCode(parseInt(byte, 2))).join('')).toBe('Dmytro Koval');
+  await remix.click();
+  await expect(page.locator('.render-name')).toHaveText('Blocks');
+  await expect(face).toHaveText('');
 });
 
 test('audio is generated only for intentional actions while sound is enabled', async ({ page }) => {

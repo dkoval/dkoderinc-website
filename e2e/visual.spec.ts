@@ -55,8 +55,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await expect(remix).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     for (const [mode, selector, [opening, ...next]] of [
-      ['Enhanced', '.portrait', ['ASCII', 'Scanlines', 'Matrix']],
-      ['Lo-Fi', '.ascii', ['Binary', 'Blocks', 'ASCII']],
+      ['Enhanced', '.portrait', ['Scanlines', 'ASCII', 'Matrix']],
+      ['Lo-Fi', '.ascii', ['Blocks', 'ASCII', 'Binary']],
     ] as const) {
       await page.getByRole('button', { name: mode }).click();
       await page.mouse.move(0, 0);

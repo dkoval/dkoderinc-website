@@ -430,8 +430,8 @@ test.describe('touch', () => {
     await page.goto('/');
     const styles = page.getByRole('radiogroup', { name: 'Portrait style' });
     for (const [edition, names] of [
-      ['Enhanced', ['ASCII', 'Scanlines', 'Matrix']],
-      ['Lo-Fi', ['Binary', 'Blocks', 'ASCII']],
+      ['Enhanced', ['Scanlines', 'ASCII', 'Matrix']],
+      ['Lo-Fi', ['Blocks', 'ASCII', 'Binary']],
     ] as const) {
       await mode(page, edition).tap();
       for (const index of [2, 1, 0]) {
