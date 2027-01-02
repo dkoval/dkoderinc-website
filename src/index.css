@@ -1655,8 +1655,9 @@ footer > span {
   width: var(--print-width);
   height: calc(var(--print-width) * 5 / 6);
   overflow: hidden;
-  /* Match the 144 × 84 plain-text fallback to the same frame. */
-  font: bold calc(var(--print-width) / 86.4) / 0.857 var(--mono);
+  /* Fit the 360 × 300 text drawing when the renderer is unavailable. */
+  font: bold calc(var(--print-width) / 216) / 0.6 var(--mono);
+  text-rendering: geometricPrecision;
   font-variant-ligatures: none;
   text-align: left;
   color: #a5e8b3;
@@ -1671,25 +1672,46 @@ footer > span {
   forced-color-adjust: none;
   fill: currentColor;
   stroke: none;
-  font-size: 20px;
-  text-rendering: geometricPrecision;
+  font-size: 4.75px;
 }
 .ascii g {
   shape-rendering: crispEdges;
 }
-/* Dark type keeps highlights and shadows in the drawing visible. */
-.ascii text {
-  fill: var(--bg);
-  fill-opacity: 0.31;
+.ascii svg > rect {
+  fill: url(#lofi-contrast) var(--bg);
+  opacity: 0.35;
+}
+.ascii mask {
+  fill: white;
+}
+.ascii mask rect {
+  fill: black;
+}
+.ascii[data-style='ASCII'] mask rect {
+  fill: white;
 }
 .ascii[data-style='ASCII'] text {
+  fill: black;
   font-weight: 400;
-  fill-opacity: 0.36;
 }
-/* At just two or three pixels per row, keep gaps from turning into stripes. */
+.ascii[data-style='ASCII'] svg > rect {
+  opacity: 0.28;
+}
+.ascii[data-style='Blocks'] svg > rect {
+  fill: var(--bg);
+}
+.ascii[data-style='Blocks'] mask path {
+  stroke: white;
+  stroke-linecap: butt;
+  stroke-width: 0.8;
+}
+/* Keep the texture from overpowering the face on low-density screens. */
 @media (max-resolution: 1.5dppx) {
-  .ascii[data-style] text {
-    fill-opacity: 0.24;
+  .ascii[data-style] svg > rect {
+    opacity: 0.24;
+  }
+  .ascii[data-style='Blocks'] mask path {
+    transform: scaleY(2);
   }
 }
 [data-mode='lofi'] .intro p {
