@@ -87,21 +87,23 @@ test('portrait choices jump directly and stay in sync with Remix and mode change
   await expect(pick('Scanlines')).toBeChecked();
 });
 
-test('resizing keeps the chosen print and restores its detail after a mode switch', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Remix portrait' }).click();
-  const canvas = page.locator('#render');
-  await expect(canvas).toHaveJSProperty('width', 1440);
-  await page.setViewportSize({ width: 320, height: 568 });
-  await expect(canvas).toHaveJSProperty('width', 360);
-  await expect(page.locator('.render-name')).toHaveText('Scanlines');
-  await selectMode(page, 'Lo-Fi');
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await selectMode(page, 'Enhanced');
-  await expect(canvas).toHaveJSProperty('width', 1440);
-  await expect(page.locator('.render-name')).toHaveText('Scanlines');
-});
+for (const style of ['ASCII', 'Scanlines']) {
+  test(`resizing keeps ${style} and restores its detail after a mode switch`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.getByRole('radio', { name: style, exact: true }).check();
+    const canvas = page.locator('#render');
+    await expect(canvas).toHaveJSProperty('width', 1440);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expect(canvas).toHaveJSProperty('width', 360);
+    await expect(page.locator('.render-name')).toHaveText(style);
+    await selectMode(page, 'Lo-Fi');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await selectMode(page, 'Enhanced');
+    await expect(canvas).toHaveJSProperty('width', 1440);
+    await expect(page.locator('.render-name')).toHaveText(style);
+  });
+}
 
 test('a failed portrait request leaves the smaller print and text remixes available', async ({ page }) => {
   await page.route(/\/images\/dmytro(-small)?\.webp$/, (route) => route.abort());
