@@ -3,7 +3,9 @@ const print = portrait.querySelector<HTMLElement>('.print')!;
 const render = document.querySelector<HTMLCanvasElement>('#render')!;
 const rain = document.querySelector<HTMLCanvasElement>('#rain')!;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const ink = '#84ffbc';
+// Match the midtones of the Matrix print in both canvas portraits.
+const phosphor = { r: 150, g: 255, b: 196 };
+const ink = `rgb(${phosphor.r} ${phosphor.g} ${phosphor.b})`;
 const letters = '01/|{}*:+=-<>.DK';
 let source: HTMLImageElement | undefined;
 
@@ -59,6 +61,12 @@ const eyeBand = { left: 60, top: 50, width: 54, height: 20 };
 const cell = 8;
 const printSide = 180 * cell;
 
+function tint(pixels: Uint8ClampedArray, i: number, light: number) {
+  pixels[i] = phosphor.r * light;
+  pixels[i + 1] = phosphor.g * light;
+  pixels[i + 2] = phosphor.b * light;
+}
+
 // The eyelid, pupil and reflection can all land in one character. Reuse
 // the sampler to keep just this strip of the print at full resolution.
 function sampleEyes(image: HTMLImageElement, grid: CanvasRenderingContext2D) {
@@ -85,9 +93,7 @@ function sampleEyes(image: HTMLImageElement, grid: CanvasRenderingContext2D) {
       // Lift midtones while keeping true black and the actual reflections.
       const green = pixels[i + 1] / 255;
       const light = (3.7 * green) / (1 + 2.7 * green);
-      pixels[i] = 150 * light;
-      pixels[i + 1] = 255 * light;
-      pixels[i + 2] = 201 * light;
+      tint(pixels, i, light);
     }
   }
   grid.putImageData(layer, 0, 0);
@@ -141,10 +147,7 @@ function asciiShading(pixels: Uint8ClampedArray) {
   for (let i = 0; i < tones.length; i++) {
     const light = Math.min(1, 1.16 * tones[i] ** 0.84);
     const alpha = 0.6 + 0.4 * light;
-    const value = light / alpha;
-    layer.data[4 * i] = 161 * value;
-    layer.data[4 * i + 1] = 255 * value;
-    layer.data[4 * i + 2] = 210 * value;
+    tint(layer.data, 4 * i, light / alpha);
     layer.data[4 * i + 3] = 255 * alpha;
   }
   ctx.putImageData(layer, 0, 0);
@@ -213,7 +216,7 @@ function drawAscii(ctx: CanvasRenderingContext2D, { tones, shading, image, detai
 }
 
 function drawScanlines(ctx: CanvasRenderingContext2D, { tones, detail, image }: PrintSamples, rows: number) {
-  ctx.fillStyle = '#abffda';
+  ctx.fillStyle = ink;
   for (let y = 0; y < 180; y += rows) {
     for (let x = 0; x < 180; x++) {
       const i = y * 180 + x;
@@ -283,7 +286,7 @@ function addRain() {
       }
       for (let j = 0; j < 6; j++) {
         ctx.globalAlpha = (1 - life) * (1 - j / 6);
-        ctx.fillStyle = j ? ink : 'white';
+        ctx.fillStyle = j ? '#84ffbc' : 'white';
         ctx.fillText(letters[(i + j + Math.floor(life * 9)) % letters.length], x, y + 145 * life - j * 15);
       }
     }
