@@ -347,11 +347,15 @@ test('Lo-Fi remixes stay on the same grid when space widths change', async ({ pa
   const face = page.locator('.ascii');
   await expect(face).toHaveAttribute('data-style', 'Binary');
   const bounds = await face.boundingBox();
+  const prints: Buffer[] = [];
   for (const name of ['Binary', 'Blocks', 'ASCII']) {
     await page.getByRole('radio', { name, exact: true }).check();
     await expect(face).toHaveAttribute('data-style', name);
+    await expect(face.locator('svg')).toHaveCSS('color', 'rgb(165, 232, 179)');
     expect(await face.boundingBox()).toEqual(bounds);
     const reference = await face.screenshot();
+    expect(prints.some((print) => print.equals(reference)), name).toBe(false);
+    prints.push(reference);
     // Uneven advances used to pull the lighter and darker glyphs apart.
     const spacing = await page.addStyleTag({
       content: '.ascii, .ascii text { word-spacing: 0.25ch }',
@@ -368,7 +372,15 @@ test('Lo-Fi can remix the portrait when canvas is unavailable', async ({ page })
   await page.goto('/');
   await expect(page.locator('.print')).toBeVisible();
   const face = page.locator('.ascii');
-  const drawing = (await face.textContent())!.replace(/\s/g, '');
+  const rows = (await face.textContent())!.split('\n');
+  expect(rows).toHaveLength(300);
+  expect(rows.every((row) => row.length <= 360)).toBe(true);
+  // Each 3 × 4 group contributes one character to the two text prints.
+  const drawing = rows
+    .filter((_, y) => y % 4 === 1)
+    .flatMap((row) => [...row].filter((_, x) => x % 3 === 1))
+    .join('')
+    .replace(/\s/g, '');
   await page.getByRole('button', { name: 'Lo-Fi' }).click();
   const original = (await face.textContent())!;
   const remix = page.getByRole('button', { name: 'Remix portrait' });
@@ -384,13 +396,13 @@ test('Lo-Fi can remix the portrait when canvas is unavailable', async ({ page })
   await remix.click();
   await expect(page.locator('.render-name')).toHaveText('ASCII');
   await expect(face).toHaveText(drawing);
-  // The two catchlights follow the tilt of the cap at cells (61, 30) and (82, 32).
+  // The two catchlights follow the tilt of the cap at cells (51, 27) and (68, 29).
   const highlights = await face.locator('text').evaluate((text) => {
     const xs = text.getAttribute('x')!.split(' ').map(Number);
     const ys = text.getAttribute('y')!.split(' ').map(Number);
     return [...text.textContent!].flatMap((glyph, i) => glyph === '*' ? [[xs[i], ys[i]]] : []);
   });
-  expect(highlights).toEqual([[732, 495], [984, 527]]);
+  expect(highlights).toEqual([[153, 111.75], [204, 119.75]]);
   await remix.click();
   await expect(page.locator('.render-name')).toHaveText('Binary');
   await expect(face).toHaveText(original);

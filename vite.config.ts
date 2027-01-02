@@ -8,11 +8,13 @@ export default defineConfig({
   },
   plugins: [
     {
-      name: 'include-story',
+      name: 'include-content',
       transformIndexHtml: {
         order: 'pre',
         handler(html) {
-          return html.replace('<!-- story -->', () => readFileSync('src/story.html', 'utf8'));
+          return html
+            .replace('<!-- portrait -->', () => readFileSync('src/lofi-portrait.txt', 'utf8').trimEnd())
+            .replace('<!-- story -->', () => readFileSync('src/story.html', 'utf8'));
         },
       },
     },

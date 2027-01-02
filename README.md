@@ -22,7 +22,8 @@ To profile mobile performance, run `npm run profile` in a second terminal.
 
 ## Editing content
 
-- [`index.html`](index.html) — Introduction, contact links, metadata and Lo-Fi portrait
+- [`index.html`](index.html) — Introduction, contact links and metadata
+- [`src/lofi-portrait.txt`](src/lofi-portrait.txt) — Shared drawing for the three Lo-Fi portraits
 - [`src/story.html`](src/story.html) — About me, Selected work, Experience and Expertise
 - [`public/`](public/) — Published assets, redirects, headers and the 404 page
 
